@@ -16,7 +16,9 @@ export class WorldScene extends Phaser.Scene {
   }
 
   preload() {
-    // Assets preload phase
+    this.load.image('speech_bubble', '/assets/sprout-lands/emojis-free/speech_bubble_grey.png');
+    this.load.image('dialog_box', '/assets/sprout-lands/Sprite sheets/Dialouge UI/dialog box small.png');
+    this.load.image('icons', '/assets/sprout-lands/Sprite sheets/Icons/All Icons.png');
   }
 
   create() {
@@ -127,17 +129,27 @@ export class WorldScene extends Phaser.Scene {
   private createSpeechBubble(x: number, y: number, text: string): Phaser.GameObjects.Text {
     const container = this.add.container(x, y);
 
-    const bubbleBg = this.add.rectangle(0, 0, 160, 28, 0xffffff);
-    bubbleBg.setStrokeStyle(2, 0x120e16);
+    const bubbleBg = this.add.image(0, 0, 'dialog_box');
+    bubbleBg.setDisplaySize(175, 36);
 
-    const label = this.add.text(0, 0, text, {
+    const label = this.add.text(0, -1, text, {
       fontSize: '8px',
       color: '#120e16',
-      fontFamily: 'Press Start 2P',
+      fontFamily: 'SproutLandsFont, "Press Start 2P", monospace',
     });
     label.setOrigin(0.5);
 
     container.add([bubbleBg, label]);
+
+    this.tweens.add({
+      targets: container,
+      y: '-=4',
+      duration: 1400,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+
     return label;
   }
 }

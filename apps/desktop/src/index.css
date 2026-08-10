@@ -1,5 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap');
 
+@font-face {
+  font-family: 'SproutLandsFont';
+  src: url('/assets/sprout-lands/fonts/pixelFont-7-8x14-sproutLands.ttf') format('truetype');
+}
+
 :root {
   --bg-dark: #181425;
   --panel-bg: #262135;
