@@ -25,7 +25,7 @@
 body {
   background-color: var(--bg-dark);
   color: var(--text-main);
-  font-family: 'Silkscreen', cursive, sans-serif;
+  font-family: 'SproutLandsFont', 'Silkscreen', cursive, sans-serif;
   height: 100vh;
   min-width: 1000px;
   min-height: 600px;
@@ -54,8 +54,8 @@ header {
 }
 
 .brand {
-  font-family: 'Press Start 2P', cursive;
-  font-size: 14px;
+  font-family: 'SproutLandsFont', 'Press Start 2P', cursive;
+  font-size: 16px;
   color: var(--accent-gold);
   text-shadow: 2px 2px 0 var(--pixel-black);
 }
@@ -98,8 +98,8 @@ header {
 
 .sidebar-item {
   padding: 8px 10px;
-  font-size: 11px;
-  font-family: 'Silkscreen', monospace;
+  font-size: 12px;
+  font-family: 'SproutLandsFont', 'Silkscreen', monospace;
   color: var(--text-main);
   cursor: pointer;
   display: flex;
@@ -204,8 +204,8 @@ header {
 
 .term-tab {
   padding: 8px 14px;
-  font-size: 9px;
-  font-family: 'Press Start 2P', cursive;
+  font-size: 11px;
+  font-family: 'SproutLandsFont', 'Press Start 2P', cursive;
   color: var(--text-dim);
   background: var(--panel-bg);
   border: 2px solid var(--pixel-black);

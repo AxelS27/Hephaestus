@@ -49,22 +49,24 @@ export class WorldScene extends Phaser.Scene {
     // Monitor 1
     const mon1 = this.add.rectangle(deskX1, deskY1 - 10, 60, 36, 0x120e16);
     mon1.setStrokeStyle(2, 0x2ce8f5);
-    this.add.text(deskX1 - 20, deskY1 - 16, '>_ TEST', {
-      fontSize: '8px',
+    this.add.text(deskX1 - 22, deskY1 - 16, '>_ TEST', {
+      fontSize: '9px',
       color: '#a7f070',
-      fontFamily: 'Press Start 2P',
+      fontFamily: 'SproutLandsFont, "Press Start 2P", monospace',
     });
 
-    // Character Sprite 1 (Wizard Coder)
-    this.sprite1 = this.add.text(deskX1 - 12, deskY1 - 48, '🧙‍♂️', {
-      fontSize: '28px',
+    // Character Sprite 1 (Coder)
+    this.sprite1 = this.add.text(deskX1 - 12, deskY1 - 48, 'CODER', {
+      fontSize: '12px',
+      color: '#ffffff',
+      fontFamily: 'SproutLandsFont, monospace',
     });
 
     // Speech Bubble 1
     this.speechText1 = this.createSpeechBubble(
       deskX1,
       deskY1 - 85,
-      '⚙️ Running cargo test'
+      'Running cargo test'
     );
 
     // Workstation 2 (Architect Desk)
@@ -78,22 +80,24 @@ export class WorldScene extends Phaser.Scene {
     // Monitor 2
     const mon2 = this.add.rectangle(deskX2, deskY2 - 10, 60, 36, 0x120e16);
     mon2.setStrokeStyle(2, 0xfeae34);
-    this.add.text(deskX2 - 20, deskY2 - 16, '>_ SPEC', {
-      fontSize: '8px',
+    this.add.text(deskX2 - 22, deskY2 - 16, '>_ SPEC', {
+      fontSize: '9px',
       color: '#feae34',
-      fontFamily: 'Press Start 2P',
+      fontFamily: 'SproutLandsFont, "Press Start 2P", monospace',
     });
 
-    // Character Sprite 2 (Knight Architect)
-    this.sprite2 = this.add.text(deskX2 - 12, deskY2 - 48, '⚔️', {
-      fontSize: '28px',
+    // Character Sprite 2 (Architect)
+    this.sprite2 = this.add.text(deskX2 - 12, deskY2 - 48, 'ARCH', {
+      fontSize: '12px',
+      color: '#ffffff',
+      fontFamily: 'SproutLandsFont, monospace',
     });
 
     // Speech Bubble 2
     this.speechText2 = this.createSpeechBubble(
       deskX2,
       deskY2 - 85,
-      '🔍 Analyzing auth flow...'
+      'Analyzing auth flow...'
     );
 
     // Floating Sprite Idle Animation Tween
@@ -133,7 +137,7 @@ export class WorldScene extends Phaser.Scene {
     bubbleBg.setDisplaySize(175, 36);
 
     const label = this.add.text(0, -1, text, {
-      fontSize: '8px',
+      fontSize: '10px',
       color: '#120e16',
       fontFamily: 'SproutLandsFont, "Press Start 2P", monospace',
     });
