@@ -776,33 +776,10 @@ header.custom-titlebar {
   font-family: 'SproutLandsFont', 'Silkscreen', monospace;
   font-size: 11px;
   font-weight: 700;
-  color: var(--sidebar-text-color, #f3e5c2);
+  color: var(--sidebar-text-color, #472d3c);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.sprout-card.active .sprout-card-name {
-  color: #feae34;
-  text-shadow: 1px 1px 0 #1c1018;
-}
-
-.sprout-card-sub {
-  font-size: 9px;
-  color: #c4a5b7;
-  font-family: 'Fira Code', monospace;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.sprout-card.active .sprout-card-sub {
-  color: #f5dbb5;
-}
-
-.sprout-card.active .sprout-card-name {
-  color: var(--sidebar-text-color, #281520);
-  text-shadow: none;
 }
 
 .sprout-card-sub {
@@ -812,6 +789,11 @@ header.custom-titlebar {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.sprout-card.active .sprout-card-name {
+  color: var(--sidebar-text-color, #281520);
+  text-shadow: none;
 }
 
 .sprout-card.active .sprout-card-sub {
