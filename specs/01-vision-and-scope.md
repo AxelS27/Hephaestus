@@ -24,14 +24,15 @@ Instead of managing multiple plain terminal windows, Hephaestus features a **Her
    - Sliding the Floating Terminal Overlay Drawer all the way **UP** expands the terminal view to 100% height.
    - Sliding the Terminal Drawer all the way **DOWN** collapses it to reveal 100% of the 2D World View map.
    - No cluttered or redundant view mode switcher buttons in the header.
-2. **Persistent Map Themes & Sprite Adaptation**:
-   - Clean dropdown menu in the 2D World View canvas to choose the Map Theme for each workspace (`🗺️ Guild Forge Theme` or `🔬 Sci-Fi Lab Theme`).
-   - Character agent sprites automatically adapt their visual skins to match the active map theme.
-   - Map choices are persistent per workspace (`~/.hephaestus/workspaces/{id}.json`).
+2. **Custom Themes & Color Controls (Sprout Lands Palette)**:
+   - System Settings modal includes a Theme tab to customize Map, Header, Terminal, and Sidebar colors (sidebar background, accent, card background, active border, text color).
+   - Presets include Cyber Obsidian (Default Dark), Sprout Forest (Retro Green), Sunset Synthwave (Neon), and Vintage Parchment (Warm), with JSON import/export support.
+   - Harmonized Sprout Lands bright sunny color palette and styled custom 2D pixel scrollbars across panels.
 3. **Herdr Left Sidebar with Workspace Agents**:
-   - Browse and switch local code repositories (`WORKSPACES`). Each workspace item indicates its running active agent count (e.g. `📁 Hephaestus [2 agents]`).
-   - The `AGENTS` section lists the running `pi` AI agents belonging strictly to the active workspace (`🟢 pi: Coder`, `🟢 pi: Architect`).
-   - Switching workspaces cleanly switches the active 2D world map, workstation desks, and local agents list.
+   - Browse and switch local code repositories (`WORKSPACES`), displaying active agent count badges and full absolute project directory paths.
+   - Interactive vertical divider lets users resize top Workspaces and bottom AGENTS sections.
+   - The `AGENTS` section lists the running `pi` AI agents belonging strictly to the active workspace (`searching-for-auth-bug`, `orchestrating-spec-review`).
+   - Footer launcher opens Settings modal for theme and workspace preferences.
 4. **Workspace-Isolated Sessions**:
    - Each workspace maps to a target project directory with its own isolated set of `pi` agents, terminal tabs, split layouts, and context history.
    - Background processes in inactive workspaces continue running safely without losing terminal logs.

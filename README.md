@@ -11,7 +11,9 @@ Instead of juggling plain terminal windows, Hephaestus features a **Herdr Left S
 ## 📸 Key Features
 
 - **Fluid Drag-to-Resize Layout**: Split View is the primary experience by default. Simply drag the floating terminal resizer bar UP to reveal full terminal mode, or DOWN to reveal full 2D world map!
-- **Herdr Left Sidebar (Workspace Agents)**: Quick sidebar navigation for switching Workspaces (`📁 Hephaestus [2 agents]`) and inspecting active `pi` AI Agents (`🟢 pi: Coder`, `🟢 pi: Architect`).
+- **Enhanced Herdr Left Sidebar**: Quick sidebar navigation for Workspaces with absolute project directory paths, active agent badges, interactive vertical section resizing between Workspaces and Agents, and direct Settings access.
+- **Custom Theme & Color Controls**: Fine-tune Map, Header, Terminal, and Sidebar colors (sidebar background, card surfaces, active border, and text color) in Settings, with preset theme profiles and JSON import/export support.
+- **Harmonized Sprout Lands Palette & Pixel Scrollbars**: Bright sunny visual styling with custom styled 2D pixel-art scrollbars across all UI containers.
 - **Workspace Isolation**: Switch between workspaces cleanly. Inactive workspace processes continue running in the background.
 - **Herdr Terminal Tabs**: Clean top-level terminal tabs with close (`×`) buttons and `+` new tab launcher (`Tab 1: pi Swarm`, `Tab 2: pi QA Reviewer`, `Tab 3: pi Grid`).
 - **Per-Tab Flexible Split Panes**: Inside any tab, freely split `pi` agent panes side-by-side (`|` Horizontal) or stacked (`-` Vertical) up to 4x per tab.

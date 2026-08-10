@@ -37,6 +37,12 @@
 - **Drag Terminal Up**: Dragging resizer bar to the top expands terminal to 100% full screen height.
 - **Drag Terminal Down**: Dragging resizer bar to the bottom collapses terminal drawer, revealing 100% 2D World Canvas.
 
+### 1.3 Enhanced Herdr Left Sidebar & Sprout Lands Palette
+- **Workspace Cards with Absolute Paths**: Workspaces display their title, full absolute project directory path (e.g. `/home/axel/Experiments/Hephaestus`), and active agent badge count.
+- **Vertical Section Resizer**: Draggable divider between Workspaces list and AGENTS list allows customizing sidebar section heights.
+- **Settings Launcher**: Sidebar footer includes a button opening System Settings & Preferences.
+- **Sprout Lands Color Palette**: Bright sunny visual styling with warm borders, card backgrounds, and status badges.
+
 ---
 
 ## 2. Character Sprite States & Activity Bubbles
@@ -60,3 +66,12 @@ The Inspector Card displays clean, transparent developer metrics for the selecte
 - **Context Capacity Remaining %**: Available token window before session compaction (e.g. `82% (164k / 200k tokens)`).
 - **Token Spend Consumption %**: Accumulated token spend (e.g. `61% (61k / 100k tokens)`).
 - **Tasks Completed**: Verified command executions and passing test suites.
+
+---
+
+## 4. Settings & Custom Theme System
+
+- **Custom Sidebar & Theme Controls**: Theme tab in Settings modal provides color customization for Map, Header, Terminal, and Sidebar (sidebar background, accent, card background, borders, text color).
+- **Preset Theme Profiles**: Presets include Cyber Obsidian (Default Dark), Sprout Forest (Retro Green), Sunset Synthwave (Neon), and Vintage Parchment (Warm).
+- **JSON Import / Export**: Export active custom theme profiles or import custom theme JSON files.
+- **Custom Pixel Scrollbars**: Styled 2D pixel art scrollbars across all scrollable containers, sidebars, and modals.
