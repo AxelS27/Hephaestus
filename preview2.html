@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hephaestus ⚒️ - Herdr for AI Agents Interactive Preview</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Fira+Code:wght@400;600;700&family=Inter:wght@400;600;700&display=swap');
+
+    :root {
+      --bg-dark: #4078e8;
+      --panel-bg: #e8d0a0;
+      --panel-card: #f4e4bc;
+      --border-color: #a07848;
+      --pixel-black: #201810;
+      --accent-gold: #e89800;
+      --accent-cyan: #4078e8;
+      --accent-green: #48b820;
+      --accent-red: #e04038;
+      --accent-purple: #8040c0;
+      --text-main: #201810;
+      --text-dim: #685848;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Silkscreen', cursive, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Top Navigation / Status Header (Pixel Art Style) */
+    header {
+      background: #4078e8;
+      border-bottom: 3px solid var(--pixel-black);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.3);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+    }
+
+    .brand {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 14px;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 var(--pixel-black), 4px 4px 0 #183880;
+      letter-spacing: 1px;
+    }
+
+    .header-center {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 12px;
+      color: #ffe600;
+    }
+
+    /* App Workspace Layout with Resizable Herdr Left Sidebar */
+    .app-body {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 54px);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Herdr Left Sidebar (Retro Pixel Panel) */
+    .sidebar {
+      width: 240px;
+      min-width: 170px;
+      max-width: 450px;
+      background: var(--panel-bg);
+      background-image: repeating-conic-gradient(rgba(0,0,0,0.03) 0% 25%, transparent 0% 50%) 0 0 / 4px 4px;
+      border-right: 3px solid var(--pixel-black);
+      display: flex;
+      flex-direction: column;
+      padding: 8px 4px;
+      overflow: hidden;
+      flex-shrink: 0;
+      z-index: 80;
+    }
+
+    /* Horizontal Drag Resizer Bar for Sidebar Width */
+    .sidebar-resizer {
+      width: 8px;
+      background: var(--border-color);
+      border-right: 2px solid var(--pixel-black);
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+      z-index: 85;
+      flex-shrink: 0;
+    }
+
+    .sidebar-resizer:hover, .sidebar-resizer.dragging {
+      background: var(--accent-gold);
+      box-shadow: 0 0 8px var(--accent-gold);
+    }
+
+    .sidebar-resizer-handle {
+      height: 40px;
+      width: 2px;
+      background: var(--pixel-black);
+      pointer-events: none;
+    }
+
+    .sidebar-section-top {
+      height: 50%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      overflow-y: auto;
+      min-height: 80px;
+    }
+
+    /* Internal Vertical Drag Resizer Bar inside Sidebar */
+    .sidebar-inner-resizer {
+      height: 6px;
+      background: var(--border-color);
+      border-top: 1px solid var(--pixel-black);
+      border-bottom: 1px solid var(--pixel-black);
+      cursor: row-resize;
+      transition: background 0.15s;
+      margin: 2px 0;
+      flex-shrink: 0;
+    }
+    .sidebar-inner-resizer:hover, .sidebar-inner-resizer.dragging {
+      background: var(--accent-gold);
+    }
+
+    .sidebar-section-bottom {
+      flex: 1;
+      height: 50%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      overflow-y: auto;
+      min-height: 80px;
+    }
+
+    .sidebar-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      padding: 0 4px;
+    }
+
+    .sidebar-title {
+      font-size: 9px;
+      font-family: 'Press Start 2P', cursive;
+      color: var(--pixel-black);
+      letter-spacing: 0.5px;
+    }
+
+    .btn-add-icon {
+      font-size: 14px;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: color 0.15s;
+      line-height: 1;
+      font-family: 'Press Start 2P', cursive;
+    }
+    .btn-add-icon:hover { color: var(--accent-gold); }
+
+    .sidebar-item {
+      padding: 8px 10px;
+      border-radius: 0;
+      font-size: 11px;
+      font-family: 'Silkscreen', monospace;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s;
+      background: var(--panel-card);
+      background-image: repeating-conic-gradient(rgba(0,0,0,0.03) 0% 25%, transparent 0% 50%) 0 0 / 4px 4px;
+      border: 2px solid var(--pixel-black);
+      box-shadow: inset 2px 2px 0 rgba(255,255,255,0.4), inset -2px -2px 0 rgba(0,0,0,0.15), 3px 3px 0 var(--pixel-black);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-item:hover {
+      background: #ebd8ac;
+      border-color: var(--pixel-black);
+    }
+
+    .sidebar-item.active {
+      background: #48b820;
+      border-color: var(--pixel-black);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 3px 3px 0 var(--pixel-black);
+    }
+
+    /* 2-Line Prominent Agent Card in Sidebar (Pixel RPG Card) */
+    .agent-sidebar-card {
+      padding: 10px 12px;
+      border-radius: 0;
+      font-family: 'Silkscreen', monospace;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s;
+      background: var(--panel-card);
+      background-image: repeating-conic-gradient(rgba(0,0,0,0.03) 0% 25%, transparent 0% 50%) 0 0 / 4px 4px;
+      border: 2px solid var(--pixel-black);
+      box-shadow: inset 2px 2px 0 rgba(255,255,255,0.4), inset -2px -2px 0 rgba(0,0,0,0.15), 3px 3px 0 var(--pixel-black);
+    }
+
+    .agent-sidebar-card:hover {
+      background: #ebd8ac;
+      border-color: var(--pixel-black);
+    }
+
+    .agent-sidebar-card.active {
+      background: #4078e8;
+      border-color: var(--pixel-black);
+      box-shadow: 3px 3px 0 var(--pixel-black);
+    }
+
+    .agent-card-info {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .agent-card-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: 'Silkscreen', monospace;
+    }
+
+    .agent-sidebar-card.active .agent-card-name {
+      color: #ffffff;
+    }
+
+    .agent-card-sub {
+      font-size: 9px;
+      color: var(--text-dim);
+      margin-top: 2px;
+      font-family: 'Press Start 2P', cursive;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 0;
+      background: var(--accent-green);
+      border: 1px solid var(--pixel-black);
+      box-shadow: 0 0 4px var(--accent-green);
+      flex-shrink: 0;
+    }
+
+    .status-dot.idle {
+      background: var(--text-dim);
+      box-shadow: none;
+    }
+
+    .active-count-badge {
+      font-size: 8px;
+      font-family: 'Press Start 2P', cursive;
+      background: var(--pixel-black);
+      color: var(--text-dim);
+      padding: 3px 6px;
+      border-radius: 0;
+      border: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .active-count-badge.has-active {
+      color: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+    }
+
+    /* Main Viewport Container (Layered Overlay Architecture) */
+    .app-viewport {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* 2D Canvas Container (Fixed Full-Height Background Layer with Real Pixel Grass Tile) */
+    .game-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #78d040;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect width="16" height="16" fill="%2378d040"/><rect x="2" y="2" width="2" height="2" fill="%23489820"/><rect x="3" y="1" width="1" height="2" fill="%2388e848"/><rect x="10" y="6" width="2" height="2" fill="%23489820"/><rect x="11" y="5" width="1" height="2" fill="%2388e848"/><rect x="5" y="11" width="2" height="2" fill="%23489820"/><rect x="6" y="10" width="1" height="2" fill="%2388e848"/><rect x="13" y="13" width="2" height="2" fill="%23489820"/><rect x="0" y="0" width="16" height="1" fill="%2378d848"/><rect x="0" y="15" width="16" height="1" fill="%23408818"/></svg>');
+      background-size: 32px 32px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      transition: background 0.3s ease;
+    }
+
+    /* 2-Tab Developer Metrics & Task List Inspector Card (Retro RPG Style) */
+    .agent-card {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 300px;
+      background: var(--panel-bg);
+      background-image: repeating-conic-gradient(rgba(0,0,0,0.03) 0% 25%, transparent 0% 50%) 0 0 / 4px 4px;
+      border: 3px solid var(--pixel-black);
+      border-radius: 0;
+      padding: 12px;
+      box-shadow: inset 2px 2px 0 rgba(255,255,255,0.4), inset -2px -2px 0 rgba(0,0,0,0.15), 4px 4px 0 var(--pixel-black);
+      z-index: 20;
+    }
+
+    .inspector-subtabs {
+      display: flex;
+      border-bottom: 2px solid var(--pixel-black);
+      margin-bottom: 12px;
+      gap: 4px;
+    }
+
+    .inspector-subtab {
+      padding: 6px 10px;
+      font-size: 8px;
+      font-family: 'Press Start 2P', cursive;
+      color: var(--text-dim);
+      cursor: pointer;
+      border: 2px solid var(--pixel-black);
+      border-bottom: none;
+      background: var(--panel-card);
+      transition: all 0.15s;
+    }
+
+    .inspector-subtab.active {
+      background: var(--pixel-black);
+      color: var(--accent-gold);
+      border-top: 2px solid var(--accent-gold);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .avatar-box {
+      width: 42px;
+      height: 42px;
+      background: var(--pixel-black);
+      border: 2px solid var(--accent-gold);
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 2px 2px 0 var(--pixel-black);
+    }
+
+    .agent-name { font-weight: 700; font-size: 11px; color: var(--text-main); font-family: 'Silkscreen', monospace; }
+    .agent-title { font-size: 8px; color: var(--accent-green); font-family: 'Press Start 2P', cursive; margin-top: 3px; }
+
+    .stat-bar { margin-bottom: 10px; }
+    .stat-label { display: flex; justify-content: space-between; font-size: 8px; font-family: 'Press Start 2P', cursive; margin-bottom: 4px; color: var(--text-dim); }
+    .bar-bg { background: var(--pixel-black); height: 12px; border-radius: 0; overflow: hidden; border: 2px solid var(--pixel-black); }
+    .bar-fill-ctx { background: linear-gradient(90deg, #00ff87, #3be8ff); width: 82%; height: 100%; transition: width 0.4s; }
+    .bar-fill-tokens { background: linear-gradient(90deg, #ffe600, #ff2a8d); width: 61%; height: 100%; transition: width 0.4s; }
+    .bar-fill-progress { background: linear-gradient(90deg, #3be8ff, #ffe600); width: 70%; height: 100%; transition: width 0.4s; }
+
+    .tasks-badge {
+      background: var(--panel-card);
+      border: 2px solid var(--pixel-black);
+      box-shadow: 2px 2px 0 var(--pixel-black);
+      padding: 8px 12px;
+      font-size: 8px;
+      font-family: 'Press Start 2P', cursive;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--accent-gold);
+    }
+
+    /* Task Checklist Container (Tab 2) */
+    .task-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background: var(--panel-card);
+      border-radius: 0;
+      border: 2px solid var(--pixel-black);
+      box-shadow: 2px 2px 0 var(--pixel-black);
+    }
+    .task-item.completed { color: var(--accent-green); }
+    .task-item.in-progress { color: var(--accent-cyan); border-color: var(--accent-cyan); }
+    .task-item.pending { color: var(--text-dim); opacity: 0.7; }
+
+    /* Map Theme Dropdown Selector (Clean HUD Top-Left) */
+    .map-selector-box {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .map-select {
+      background: var(--panel-bg);
+      color: var(--accent-gold);
+      border: 2px solid var(--pixel-black);
+      border-radius: 0;
+      padding: 6px 12px;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 9px;
+      outline: none;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--pixel-black);
+      transition: border-color 0.15s;
+    }
+    .map-select:hover { border-color: var(--accent-gold); }
+
+    /* 2D Office Game Map Simulation (Retro Pixel Workstation Desk) */
+    .pixel-map {
+      width: 900px;
+      height: 450px;
+      position: relative;
+      cursor: grab;
+      transform-origin: center center;
+    }
+
+    .pixel-map.panning {
+      cursor: grabbing !important;
+    }
+
+    .workstation {
+      position: absolute;
+      width: 150px;
+      height: 110px;
+      background-color: #a06830;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="150" height="110" viewBox="0 0 75 55" shape-rendering="crispEdges"><rect x="3" y="4" width="70" height="49" fill="%23201810"/><rect x="0" y="0" width="70" height="49" fill="%23201810"/><rect x="2" y="2" width="66" height="45" fill="%23a06830"/><rect x="2" y="2" width="66" height="16" fill="%23c88840"/><rect x="2" y="18" width="66" height="1" fill="%23704818"/><rect x="4" y="4" width="12" height="2" fill="%23e0a050"/><rect x="30" y="4" width="16" height="2" fill="%23e0a050"/><rect x="5" y="22" width="20" height="20" fill="%23805020"/><rect x="6" y="23" width="18" height="8" fill="%23a06830"/><rect x="6" y="32" width="18" height="9" fill="%23a06830"/><rect x="12" y="26" width="6" height="2" fill="%23ffe600"/><rect x="12" y="35" width="6" height="2" fill="%23ffe600"/><rect x="50" y="22" width="15" height="20" fill="%23805020"/><rect x="51" y="23" width="13" height="18" fill="%23a06830"/><rect x="55" y="30" width="5" height="2" fill="%23ffe600"/><rect x="27" y="22" width="21" height="23" fill="%23182418"/></svg>');
+      background-size: 150px 110px;
+      border: none;
+      box-shadow: 4px 4px 0 var(--pixel-black);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .workstation:hover {
+      transform: translateY(-4px);
+      box-shadow: 4px 4px 0 var(--pixel-black), 0 0 16px #4078e8;
+    }
+
+    .workstation.selected {
+      box-shadow: 4px 4px 0 var(--pixel-black), 0 0 20px rgba(255, 230, 0, 0.8);
+      outline: 3px solid #ffe600;
+    }
+
+    .desk-1 { top: 100px; left: 180px; }
+    .desk-2 { top: 100px; left: 480px; }
+
+    .desk-monitor {
+      width: 66px;
+      height: 40px;
+      background: var(--pixel-black);
+      border: 2px solid var(--accent-cyan);
+      border-radius: 0;
+      box-shadow: 2px 2px 0 var(--pixel-black);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 7px;
+      color: var(--accent-green);
+    }
+
+    .sprite-avatar {
+      font-size: 34px;
+      position: absolute;
+      top: -28px;
+      animation: float 2.5s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Floating Activity Speech Bubble (16-bit Retro Pixel Style) */
+    .speech-bubble {
+      position: absolute;
+      top: -72px;
+      background: #ffffff;
+      background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.02) 0px, transparent 1px, transparent 4px);
+      color: var(--pixel-black);
+      padding: 8px 12px;
+      border-radius: 0;
+      border: 3px solid var(--pixel-black);
+      font-family: 'Press Start 2P', cursive;
+      font-size: 9px;
+      white-space: nowrap;
+      box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #d0d0d0, 4px 4px 0 var(--pixel-black);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.8) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 8px 8px 0;
+      border-style: solid;
+      border-color: #f0e6d2 transparent;
+    }
+
+    .pill-tool {
+      background: var(--pixel-black);
+      color: var(--accent-gold);
+      padding: 2px 5px;
+      border-radius: 0;
+      font-family: 'Silkscreen', monospace;
+      font-size: 9px;
+    }
+
+    /* Herdr Floating Overlay Terminal Drawer (Slides UP/DOWN over 2D Canvas) */
+    .terminal-container {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      background: var(--pixel-black);
+      border-top: 3px solid var(--pixel-black);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      box-shadow: 0 -6px 0 rgba(0,0,0,0.5);
+      transition: height 0.05s linear;
+      overflow: hidden;
+    }
+
+    /* Vertical Drag Resizer Bar Attached to Terminal Drawer Top */
+    .resizer-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 16px;
+      cursor: row-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .resizer-bar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--border-color);
+      transition: background 0.15s;
+    }
+
+    .terminal-container.resizing {
+      transition: none !important;
+    }
+
+    .resizer-bar:hover::before, .resizer-bar.dragging::before {
+      background: var(--accent-gold);
+      box-shadow: 0 0 8px var(--accent-gold);
+    }
+
+    .resizer-handle {
+      width: 40px;
+      height: 2px;
+      background: var(--pixel-black);
+      z-index: 101;
+      pointer-events: none;
+    }
+
+    /* Herdr Terminal Tabs (Compact Natural Tab Widths) */
+    .term-tabs {
+      background: #1c1726;
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid var(--pixel-black);
+      overflow-x: auto;
+      padding-left: 4px;
+    }
+
+    .term-tab {
+      padding: 8px 14px;
+      font-size: 9px;
+      font-family: 'Press Start 2P', cursive;
+      color: var(--text-dim);
+      background: var(--panel-bg);
+      border: 2px solid var(--pixel-black);
+      border-bottom: none;
+      margin-right: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .term-tab:hover { background: #352d47; color: var(--text-main); }
+
+    .term-tab.active {
+      background: var(--pixel-black);
+      color: var(--accent-gold);
+      border-top: 3px solid var(--accent-gold);
+    }
+
+    .tab-close {
+      font-size: 10px;
+      color: var(--text-dim);
+      width: 14px;
+      height: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      font-family: 'Press Start 2P', cursive;
+    }
+    .tab-close:hover { color: var(--accent-red); }
+
+    .btn-new-tab {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-family: 'Press Start 2P', cursive;
+      color: var(--text-dim);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s;
+      flex-shrink: 0;
+    }
+    .btn-new-tab:hover { color: var(--accent-gold); }
+
+    /* Flexible Grid Container per Tab */
+    .tab-viewport-body {
+      flex: 1;
+      height: calc(100% - 37px);
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .term-split-grid {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      gap: 3px;
+      background: var(--pixel-black);
+      min-height: 0;
+      overflow: hidden;
+      padding: 3px;
+    }
+
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-1 { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+
+    .pane {
+      background: #120e16;
+      padding: 14px;
+      font-family: 'Fira Code', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border: 2px solid var(--border-color);
+    }
+
+    .pane.focused {
+      border: 2px solid var(--accent-cyan);
+      box-shadow: 3px 3px 0 var(--pixel-black), inset 0 0 0 1px var(--accent-cyan);
+    }
+
+    .pane-header {
+      background: #1c1726;
+      padding: 4px 8px;
+      font-size: 8px;
+      font-family: 'Press Start 2P', cursive;
+      color: var(--accent-gold);
+      border-bottom: 2px solid var(--pixel-black);
+      display: flex;
+      justify-content: space-between;
+      margin: -14px -14px 10px -14px;
+    }
+
+    .log-line { margin-bottom: 3px; }
+    .log-prompt { color: var(--accent-gold); }
+    .log-info { color: var(--accent-cyan); }
+    .log-dim { color: var(--text-dim); }
+
+  </style>
+</head>
+<body>
+
+  <!-- Top Status Bar: Left = Brand Title, Center = Workspace Badge, Right = Clean -->
+  <header>
+    <div class="header-left">
+      <div class="brand">
+        ⚒️ HEPHAESTUS
+      </div>
+    </div>
+
+    <div class="header-center">
+    </div>
+
+    <div class="header-right">
+      <!-- Clean Right Header -->
+    </div>
+  </header>
+
+  <!-- Main App Body: Resizable Herdr Left Sidebar + Layered App Viewport -->
+  <div class="app-body">
+    
+    <!-- Herdr Left Sidebar (Internal Vertical Resizer for Top/Bottom Split) -->
+    <div class="sidebar" id="sidebar">
+      
+      <!-- Top Half: Workspaces Section -->
+      <div class="sidebar-section-top" id="sidebar-top">
+        <div class="sidebar-header-row">
+          <div class="sidebar-title">WORKSPACES</div>
+          <div class="btn-add-icon" onclick="alert('Open workspace folder...')" title="Add Workspace">+</div>
+        </div>
+        
+        <div class="sidebar-item active" id="ws-hephaestus" onclick="selectWorkspace('Hephaestus')">
+          <span>📁 Hephaestus</span>
+          <span class="active-count-badge has-active">2 agents</span>
+        </div>
+
+        <div class="sidebar-item" id="ws-webapp" onclick="selectWorkspace('WebApp Engine')">
+          <span>📁 WebApp Engine</span>
+          <span class="active-count-badge has-active">1 agents</span>
+        </div>
+
+        <div class="sidebar-item" id="ws-experiments" onclick="selectWorkspace('Experiments')">
+          <span>📁 Experiments</span>
+          <span class="active-count-badge" style="opacity: 0.5;">0 agents</span>
+        </div>
+      </div>
+
+      <!-- Internal Vertical Drag Resizer Bar inside Sidebar -->
+      <div class="sidebar-inner-resizer" id="sidebar-inner-resizer" title="Drag to adjust height ratio between Workspaces and Agents"></div>
+
+      <!-- Bottom Half: pi AI Agents Section (Prominent 2-Line Cards) -->
+      <div class="sidebar-section-bottom" id="sidebar-bottom">
+        <div class="sidebar-header-row">
+          <div class="sidebar-title">AGENTS</div>
+        </div>
+
+        <div id="local-agents-list" style="display: flex; flex-direction: column; gap: 6px;">
+          <!-- 2-Line Prominent Agent Card #1 -->
+          <div class="agent-sidebar-card active" id="sidebar-agent-1" onclick="selectTabAndPane(1, 1)">
+            <div class="status-dot"></div>
+            <div class="agent-card-info">
+              <div class="agent-card-name">searching-for-auth-bug</div>
+              <div class="agent-card-sub">pi</div>
+            </div>
+          </div>
+
+          <!-- 2-Line Prominent Agent Card #2 -->
+          <div class="agent-sidebar-card" id="sidebar-agent-2" onclick="selectTabAndPane(1, 2)">
+            <div class="status-dot idle"></div>
+            <div class="agent-card-info">
+              <div class="agent-card-name">orchestrating-spec-review</div>
+              <div class="agent-card-sub">pi</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Horizontal Drag Resizer Bar for Sidebar Width -->
+    <div class="sidebar-resizer" id="sidebar-resizer" title="Drag to resize sidebar width">
+      <div class="sidebar-resizer-handle"></div>
+    </div>
+
+    <!-- Layered App Viewport Container -->
+    <div class="app-viewport" id="viewport">
+      
+      <!-- BACKGROUND LAYER: 2D Pixel Art World Canvas (Pannable & Draggable Map) -->
+      <div class="game-container" id="game-container">
+        
+        <!-- Interactive Map Theme Dropdown Selector (Clean HUD Top-Left) -->
+        <div class="map-selector-box">
+          <select class="map-select" id="map-theme-select" onchange="changeMapTheme(this.value)">
+            <option value="forge">🗺️ Guild Forge Theme</option>
+            <option value="lab">🔬 Sci-Fi Lab Theme</option>
+          </select>
+        </div>
+
+        <!-- 2-Tab Developer Metrics & Task List Inspector Card (Floating Right) -->
+        <div class="agent-card" id="agent-inspector">
+          
+          <!-- Sub-Tabs: Stats vs Task List -->
+          <div class="inspector-subtabs">
+            <div class="inspector-subtab active" id="subtab-btn-stats" onclick="switchInspectorTab('stats')">📊 Stats</div>
+            <div class="inspector-subtab" id="subtab-btn-tasks" onclick="switchInspectorTab('tasks')">📋 Task List</div>
+          </div>
+
+          <!-- Card Header Info -->
+          <div class="card-header">
+            <div class="avatar-box" id="inspector-avatar">🧙‍♂️</div>
+            <div>
+              <div class="agent-name" id="inspector-name">searching-for-auth-bug</div>
+              <div class="agent-title" id="inspector-title">🟢 Active Process</div>
+            </div>
+          </div>
+
+          <!-- Tab 1: Stats View -->
+          <div id="inspector-content-stats">
+            <div class="stat-bar">
+              <div class="stat-label">
+                <span>Context Capacity Remaining</span>
+                <span id="hp-val">82% (164k / 200k tokens)</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fill-ctx" id="hp-bar" style="width: 82%;"></div></div>
+            </div>
+
+            <div class="stat-bar">
+              <div class="stat-label">
+                <span>Token Spend Consumption</span>
+                <span id="mp-val">61% (61k / 100k tokens)</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fill-tokens" id="mp-bar" style="width: 61%;"></div></div>
+            </div>
+
+            <div class="tasks-badge">
+              <div style="display: flex; justify-content: space-between; font-size: 11px;">
+                <span>OVERALL QUEST PROGRESS</span>
+                <span id="tasks-val" style="color: var(--accent-cyan);">14 / 20 Tasks (70%)</span>
+              </div>
+              <div class="bar-bg" style="margin-top: 4px;"><div class="bar-fill-progress" id="progress-bar" style="width: 70%;"></div></div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Task List View -->
+          <div id="inspector-content-tasks" style="display: none;">
+            <div class="task-checklist">
+              <div class="task-item completed">
+                <span>✅</span> <span>[Pass] Unit tests for auth.rs</span>
+              </div>
+              <div class="task-item completed">
+                <span>✅</span> <span>[Edit] Fix JWT expiration logic</span>
+              </div>
+              <div class="task-item in-progress">
+                <span>⚙️</span> <span>[Active] Refactoring middleware</span>
+              </div>
+              <div class="task-item pending">
+                <span>⏳</span> <span>[Pending] Verify API route docs</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Dynamic Simulated 2D Pixel Map Area (Pannable / Draggable Map) -->
+        <div class="pixel-map" id="pixel-map-area">
+
+          <!-- Workstation 1 (Active Coder Session - Selected) -->
+          <div class="workstation desk-1 selected" id="workstation-1" onclick="selectTabAndPane(1, 1)">
+            <div class="speech-bubble">
+              <span>⚙️ Running cargo test</span>
+              <span class="pill-tool">src/auth.rs</span>
+            </div>
+            <div class="sprite-avatar" id="avatar-sprite-1">🧙‍♂️</div>
+            <div class="desk-monitor">>_ TEST</div>
+            <div style="font-size: 11px; margin-top: 6px; color: var(--accent-cyan); font-weight: 600;" id="desk-label-1">searching-for-auth-bug</div>
+          </div>
+
+          <!-- Workstation 2 (Architect Session) -->
+          <div class="workstation desk-2" id="workstation-2" onclick="selectTabAndPane(1, 2)">
+            <div class="speech-bubble" style="top: -55px; background: #00f0ff; color: #000;">
+              <span>🔍 Analyzing auth flow...</span>
+            </div>
+            <div class="sprite-avatar" id="avatar-sprite-2">⚔️</div>
+            <div class="desk-monitor" style="border-color: var(--accent-gold); color: var(--accent-gold);">>_ SPEC</div>
+            <div style="font-size: 11px; margin-top: 6px; color: var(--accent-gold); font-weight: 600;" id="desk-label-2">orchestrating-spec-review</div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- FOREGROUND LAYER: Embedded Herdr Floating Overlay Terminal Drawer (Slides Over 2D Canvas) -->
+      <div class="terminal-container" id="terminal-container">
+        
+        <!-- Attached Vertical Resizer Bar on Top Edge of Terminal Drawer -->
+        <div class="resizer-bar" id="resizer-bar" title="Drag to slide terminal drawer up/down over 2D World Canvas (Drag to top for full Terminal View, drag to bottom for full World View)">
+          <div class="resizer-handle"></div>
+        </div>
+
+        <!-- Herdr Top-Level Tabs (Clean Herdr Naming) -->
+        <div class="term-tabs" id="term-tabs-list">
+          <div class="term-tab active" id="tab-btn-1" onclick="selectTab(1)">
+            <span>🟢 Tab 1</span>
+            <span class="tab-close" onclick="event.stopPropagation(); alert('Closing Tab 1...')">×</span>
+          </div>
+
+          <div class="term-tab" id="tab-btn-2" onclick="selectTab(2)">
+            <span>Tab 2</span>
+            <span class="tab-close" onclick="event.stopPropagation(); alert('Closing Tab 2...')">×</span>
+          </div>
+
+          <div class="term-tab" id="tab-btn-3" onclick="selectTab(3)">
+            <span>Tab 3</span>
+            <span class="tab-close" onclick="event.stopPropagation(); alert('Closing Tab 3...')">×</span>
+          </div>
+          
+          <div class="btn-new-tab" onclick="alert('Creating new Herdr Terminal Tab...')" title="New Tab">+</div>
+        </div>
+
+        <!-- Tab Viewport Container -->
+        <div class="tab-viewport-body" id="tab-body-container">
+
+          <!-- Tab 1 Default Content (2 Split Panes with Exact Custom Naming) -->
+          <div class="term-split-grid grid-2" id="grid-content">
+            
+            <div class="pane focused" id="pane-1" onclick="focusPane(1)">
+              <div class="pane-header">
+                <span>searching-for-auth-bug</span>
+                <span>xterm 80x24</span>
+              </div>
+              <div class="log-line"><span class="log-prompt">axel@hephaestus</span>:<span class="log-info">~/Experiments/Hephaestus</span>$ pi --rpc</div>
+              <div class="log-line log-dim">[RPC System initialized] Model: claude-3-7-sonnet</div>
+              <div class="log-line"><span class="log-info">[tool_use: edit]</span> path: "src/auth.rs" (lines 42-58)</div>
+              <div class="log-line"><span class="log-prompt">[tool_use: bash]</span> command: "cargo test --package auth"</div>
+              <div class="log-line">Running 4 tests...</div>
+              <div class="log-line">test auth::tests::test_jwt_validation ... <span style="color: #00ff66;">ok</span></div>
+              <div class="log-line" style="color: #ffb703;">Test result: ok. 4 passed; 0 failed.</div>
+              <div class="log-line"><span class="log-prompt">Coder Agent #1></span> Session task complete. Updated auth middleware!</div>
+            </div>
+
+            <div class="pane" id="pane-2" onclick="focusPane(2)">
+              <div class="pane-header">
+                <span>orchestrating-spec-review</span>
+                <span>xterm 80x24</span>
+              </div>
+              <div class="log-line"><span class="log-prompt">axel@hephaestus</span>:<span class="log-info">~/Experiments/Hephaestus</span>$ pi --rpc</div>
+              <div class="log-line log-dim">[RPC System initialized] Model: claude-3-7-sonnet | Role: Architect</div>
+              <div class="log-line"><span class="log-info">[tool_use: read]</span> path: "specs/02-system-architecture.md"</div>
+              <div class="log-line"><span class="log-prompt">Architect></span> System architecture specification verified.</div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    let currentWorkspace = 'Hephaestus';
+
+    // Pixel Art Character Sprites
+    const pixelCoderSvg = `<svg width="36" height="36" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="0" width="2" height="2" fill="%23ffe600"/><rect x="6" y="2" width="4" height="2" fill="%238040c0"/><rect x="5" y="4" width="6" height="2" fill="%238040c0"/><rect x="3" y="6" width="10" height="1" fill="%23ffe600"/><rect x="5" y="7" width="6" height="4" fill="%23ffc890"/><rect x="6" y="8" width="1" height="1" fill="%23201810"/><rect x="9" y="8" width="1" height="1" fill="%23201810"/><rect x="5" y="10" width="6" height="2" fill="%23ffffff"/><rect x="4" y="11" width="8" height="5" fill="%238040c0"/><rect x="7" y="11" width="2" height="5" fill="%23ffe600"/></svg>`;
+    const pixelKnightSvg = `<svg width="36" height="36" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="5" y="1" width="6" height="3" fill="%23a0a8b8"/><rect x="4" y="4" width="8" height="6" fill="%23707888"/><rect x="5" y="6" width="6" height="2" fill="%23201810"/><rect x="6" y="6" width="4" height="2" fill="%23ff2a8d"/><rect x="7" y="0" width="2" height="2" fill="%23ff2a8d"/><rect x="4" y="10" width="8" height="6" fill="%23a0a8b8"/><rect x="7" y="10" width="2" height="6" fill="%234078e8"/></svg>`;
+
+    // Map Theme visual definitions
+    const mapThemes = {
+      forge: {
+        themeKey: 'forge',
+        containerBg: '#78d040',
+        gridBg: 'radial-gradient(#58b828 2px, transparent 2px), radial-gradient(#58b828 2px, #78d040 2px)',
+        sprites: { agent1: pixelCoderSvg, agent2: pixelKnightSvg }
+      },
+      lab: {
+        themeKey: 'lab',
+        containerBg: '#4078e8',
+        gridBg: 'radial-gradient(#3060c8 2px, transparent 2px), radial-gradient(#3060c8 2px, #4078e8 2px)',
+        sprites: { agent1: pixelCoderSvg, agent2: pixelKnightSvg }
+      }
+    };
+
+    // Workspace-specific state store (Remembers selected mapTheme per workspace!)
+    const workspacesData = {
+      'Hephaestus': {
+        mapTheme: 'forge',
+        agents: [
+          { id: 1, name: 'searching-for-auth-bug', active: true, paneId: 1, tabId: 1 },
+          { id: 2, name: 'orchestrating-spec-review', active: false, paneId: 2, tabId: 1 }
+        ],
+        pixelMapHtml: `
+          <div class="workstation desk-1 selected" id="workstation-1" onclick="selectTabAndPane(1, 1)">
+            <div class="speech-bubble">
+              <span>⚙️ Running cargo test</span>
+              <span class="pill-tool">src/auth.rs</span>
+            </div>
+            <div class="sprite-avatar" id="avatar-sprite-1"><svg width="36" height="36" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="0" width="2" height="2" fill="#ffe600"/><rect x="6" y="2" width="4" height="2" fill="#8040c0"/><rect x="5" y="4" width="6" height="2" fill="#8040c0"/><rect x="3" y="6" width="10" height="1" fill="#ffe600"/><rect x="5" y="7" width="6" height="4" fill="#ffc890"/><rect x="6" y="8" width="1" height="1" fill="#201810"/><rect x="9" y="8" width="1" height="1" fill="#201810"/><rect x="5" y="10" width="6" height="2" fill="#ffffff"/><rect x="4" y="11" width="8" height="5" fill="#8040c0"/><rect x="7" y="11" width="2" height="5" fill="#ffe600"/></svg></div>
+            <div class="desk-monitor">>_ TEST</div>
+            <div style="font-size: 11px; margin-top: 6px; color: var(--accent-cyan); font-weight: 600;" id="desk-label-1">searching-for-auth-bug</div>
+          </div>
+          <div class="workstation desk-2" id="workstation-2" onclick="selectTabAndPane(1, 2)">
+            <div class="speech-bubble" style="top: -55px; background: #ffffff; color: #183020;">
+              <span>🔍 Analyzing auth flow...</span>
+            </div>
+            <div class="sprite-avatar" id="avatar-sprite-2"><svg width="36" height="36" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="5" y="1" width="6" height="3" fill="#a0a8b8"/><rect x="4" y="4" width="8" height="6" fill="#707888"/><rect x="5" y="6" width="6" height="2" fill="#201810"/><rect x="6" y="6" width="4" height="2" fill="#ff2a8d"/><rect x="7" y="0" width="2" height="2" fill="#ff2a8d"/><rect x="4" y="10" width="8" height="6" fill="#a0a8b8"/><rect x="7" y="10" width="2" height="6" fill="#4078e8"/></svg></div>
+            <div class="desk-monitor" style="border-color: #ffe600; color: #ffe600;">>_ SPEC</div>
+            <div style="font-size: 11px; margin-top: 6px; color: #ffe600; font-weight: 600;" id="desk-label-2">orchestrating-spec-review</div>
+          </div>
+        `,
+        tabsHtml: `
+          <div class="term-tab active" id="tab-btn-1" onclick="selectTab(1)">
+            <span>🟢 Tab 1</span>
+            <span class="tab-close" onclick="event.stopPropagation(); alert('Closing Tab 1...')">×</span>
+          </div>
+          <div class="term-tab" id="tab-btn-2" onclick="selectTab(2)">
+            <span>Tab 2</span>
+            <span class="tab-close" onclick="event.stopPropagation(); alert('Closing Tab 2...')">×</span>
+          </div>
+          <div class="btn-new-tab" onclick="alert('Creating new Herdr Terminal Tab...')" title="New Tab">+</div>
+        `,
+        gridClass: 'grid-2',
+        gridHtml: `
+          <div class="pane focused" id="pane-1" onclick="focusPane(1)">
+            <div class="pane-header">
+              <span>searching-for-auth-bug</span>
+              <span>xterm 80x24</span>
+            </div>
+            <div class="log-line"><span class="log-prompt">axel@hephaestus</span>:<span class="log-info">~/Experiments/Hephaestus</span>$ pi --rpc</div>
+            <div class="log-line log-dim">[RPC System initialized] Model: claude-3-7-sonnet</div>
+            <div class="log-line"><span class="log-info">[tool_use: edit]</span> path: "src/auth.rs" (lines 42-58)</div>
+            <div class="log-line"><span class="log-prompt">[tool_use: bash]</span> command: "cargo test --package auth"</div>
+            <div class="log-line">Running 4 tests...</div>
+            <div class="log-line">test auth::tests::test_jwt_validation ... <span style="color: #00ff66;">ok</span></div>
+            <div class="log-line" style="color: #ffb703;">Test result: ok. 4 passed; 0 failed.</div>
+            <div class="log-line"><span class="log-prompt">Coder Agent #1></span> Session task complete. Updated auth middleware!</div>
+          </div>
+          <div class="pane" id="pane-2" onclick="focusPane(2)">
+            <div class="pane-header">
+              <span>orchestrating-spec-review</span>
+              <span>xterm 80x24</span>
+            </div>
+            <div class="log-line"><span class="log-prompt">axel@hephaestus</span>:<span class="log-info">~/Experiments/Hephaestus</span>$ pi --rpc</div>
+            <div class="log-line log-dim">[RPC System initialized] Model: claude-3-7-sonnet | Role: Architect</div>
+            <div class="log-line"><span class="log-info">[tool_use: read]</span> path: "specs/02-system-architecture.md"</div>
+            <div class="log-line"><span class="log-prompt">Architect></span> System architecture specification verified.</div>
+          </div>
+        `,
+        inspector: { avatar: '🧙‍♂️', name: 'searching-for-auth-bug', title: '🟢 Active Process', hpVal: '82%', mpVal: '61%', tasksVal: '14 / 20 Tasks (70%)' }
+      },
+      'WebApp Engine': {
+        mapTheme: 'lab',
+        agents: [
+          { id: 3, name: 'refactoring-routes', active: true, paneId: 1, tabId: 1 }
+        ],
+        pixelMapHtml: `
+          <div class="workstation desk-1 selected" style="border-color: #a855f7; box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);" onclick="selectTabAndPane(1, 1)">
+            <div class="speech-bubble" style="background: #a855f7; color: #fff;">
+              <span>✏️ Refactoring route handlers</span>
+            </div>
+            <div class="sprite-avatar" id="avatar-sprite-1">⚡</div>
+            <div class="desk-monitor" style="border-color: #a855f7; color: #a855f7;">>_ API</div>
+            <div style="font-size: 11px; margin-top: 6px; color: #a855f7; font-weight: 600;">refactoring-routes</div>
+          </div>
+        `,
+        tabsHtml: `
+          <div class="term-tab active" id="tab-btn-1" onclick="selectTab(1)">
+            <span>🟢 Tab 1</span>
+            <span class="tab-close" onclick="event.stopPropagation(); alert('Closing Tab 1...')">×</span>
+          </div>
+          <div class="btn-new-tab" onclick="alert('Creating new Herdr Terminal Tab...')" title="New Tab">+</div>
+        `,
+        gridClass: 'grid-1',
+        gridHtml: `
+          <div class="pane focused" id="pane-1">
+            <div class="pane-header">
+              <span>refactoring-routes</span>
+              <span>xterm 160x24</span>
+            </div>
+            <div class="log-line"><span class="log-prompt">axel@webapp-engine</span>:<span class="log-info">~/Experiments/WebApp-Engine</span>$ pi --rpc</div>
+            <div class="log-line log-dim">[RPC System initialized] Model: claude-3-7-sonnet | Task: Refactor API endpoints</div>
+            <div class="log-line"><span class="log-info">[tool_use: read]</span> path: "src/api/routes.ts"</div>
+            <div class="log-line"><span class="log-info">[tool_use: edit]</span> path: "src/api/routes.ts" (optimized route handler)</div>
+            <div class="log-line" style="color: #00ff66;">[Refactor Agent] API route handlers successfully refactored and cleaned.</div>
+          </div>
+        `,
+        inspector: { avatar: '⚡', name: 'refactoring-routes', title: '🟢 Active Process', hpVal: '91%', mpVal: '28%', tasksVal: '9 / 10 Tasks (90%)' }
+      },
+      'Experiments': {
+        mapTheme: 'forge',
+        agents: [],
+        pixelMapHtml: `
+          <div style="font-family: 'Press Start 2P', cursive; font-size: 11px; color: var(--text-dim); text-align: center; margin-top: 100px;">
+            ☕ Workspace Lounge Empty.<br><span style="font-size: 9px; margin-top: 10px; display: inline-block;">No active pi agents running in this workspace.</span>
+          </div>
+        `,
+        tabsHtml: `
+          <div class="term-tab active" id="tab-btn-1">
+            <span>Tab 1</span>
+          </div>
+          <div class="btn-new-tab" onclick="alert('Creating new Herdr Terminal Tab...')" title="New Tab">+</div>
+        `,
+        gridClass: 'grid-1',
+        gridHtml: `
+          <div class="pane focused">
+            <div class="pane-header">
+              <span>1</span>
+            </div>
+            <div class="log-line"><span class="log-prompt">axel@experiments</span>:<span class="log-info">~/Experiments</span>$ _</div>
+          </div>
+        `,
+        inspector: { avatar: '⚙️', name: 'No Active Agent', title: '⚪ Idle Workspace', hpVal: '100%', mpVal: '0%', tasksVal: '0 / 0 Tasks (0%)' }
+      }
+    };
+
+    // Sub-Tab Switcher in Right Inspector Card (Stats vs Task List)
+    function switchInspectorTab(target) {
+      document.getElementById('subtab-btn-stats').classList.remove('active');
+      document.getElementById('subtab-btn-tasks').classList.remove('active');
+      document.getElementById(`subtab-btn-${target}`).classList.add('active');
+
+      if (target === 'stats') {
+        document.getElementById('inspector-content-stats').style.display = 'block';
+        document.getElementById('inspector-content-tasks').style.display = 'none';
+      } else {
+        document.getElementById('inspector-content-stats').style.display = 'none';
+        document.getElementById('inspector-content-tasks').style.display = 'block';
+      }
+    }
+
+    // Change Map Theme dynamically & adapt sprite skins!
+    function changeMapTheme(themeKey) {
+      const theme = mapThemes[themeKey] || mapThemes.forge;
+      const gameContainer = document.getElementById('game-container');
+      gameContainer.style.backgroundColor = theme.containerBg;
+      gameContainer.style.backgroundImage = theme.gridBg;
+
+      // Adapt character sprite avatars in workstations if present
+      const s1 = document.getElementById('avatar-sprite-1');
+      const s2 = document.getElementById('avatar-sprite-2');
+      if(s1) s1.innerText = theme.sprites.agent1;
+      if(s2) s2.innerText = theme.sprites.agent2;
+
+      // Save map choice to active workspace memory!
+      if(workspacesData[currentWorkspace]) {
+        workspacesData[currentWorkspace].mapTheme = themeKey;
+      }
+    }
+
+    // Workspace Switching Logic (Loads saved Map Theme, Sprites, AGENTS list, & Terminal Container!)
+    function selectWorkspace(wsName) {
+      currentWorkspace = wsName;
+      const wsNameEl = document.getElementById('current-workspace-name');
+      if (wsNameEl) wsNameEl.innerText = wsName.toUpperCase();
+      ['ws-hephaestus', 'ws-webapp', 'ws-experiments'].forEach(id => {
+        if(document.getElementById(id)) document.getElementById(id).classList.remove('active');
+      });
+
+      if(wsName === 'Hephaestus') document.getElementById('ws-hephaestus').classList.add('active');
+      if(wsName === 'WebApp Engine') document.getElementById('ws-webapp').classList.add('active');
+      if(wsName === 'Experiments') document.getElementById('ws-experiments').classList.add('active');
+
+      const data = workspacesData[wsName] || workspacesData['Experiments'];
+
+      // 1. Render Workspace-specific 2D Pixel Map Workstations FIRST!
+      document.getElementById('pixel-map-area').innerHTML = data.pixelMapHtml;
+
+      // 2. Restore saved Map Theme Selection for this workspace & apply container styling!
+      const mapSelect = document.getElementById('map-theme-select');
+      if(mapSelect && data.mapTheme) {
+        mapSelect.value = data.mapTheme;
+        changeMapTheme(data.mapTheme);
+      }
+
+      // 3. Update AGENTS list in sidebar (Prominent 2-Line Agent Cards)
+      const container = document.getElementById('local-agents-list');
+      if (data.agents.length === 0) {
+        container.innerHTML = `<div style="font-size: 11px; color: var(--text-dim); padding: 8px;">No active agents</div>`;
+      } else {
+        container.innerHTML = data.agents.map(a => `
+          <div class="agent-sidebar-card ${a.active ? 'active' : ''}" id="sidebar-agent-${a.id}" onclick="selectTabAndPane(${a.tabId}, ${a.paneId})">
+            <div class="status-dot ${a.active ? '' : 'idle'}"></div>
+            <div class="agent-card-info">
+              <div class="agent-card-name">${a.name}</div>
+              <div class="agent-card-sub">pi</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 4. Update Terminal Tabs & Grid Logs
+      document.getElementById('term-tabs-list').innerHTML = data.tabsHtml;
+      const grid = document.getElementById('grid-content');
+      grid.className = `term-split-grid ${data.gridClass}`;
+      grid.innerHTML = data.gridHtml;
+
+      // 5. Update Inspector Card
+      document.getElementById('inspector-avatar').innerText = data.inspector.avatar;
+      document.getElementById('inspector-name').innerText = data.inspector.name;
+      document.getElementById('inspector-title').innerText = data.inspector.title;
+      document.getElementById('hp-val').innerText = data.inspector.hpVal;
+      document.getElementById('hp-bar').style.width = data.inspector.hpVal;
+      document.getElementById('mp-val').innerText = data.inspector.mpVal;
+      document.getElementById('mp-bar').style.width = data.inspector.mpVal;
+      document.getElementById('tasks-val').innerText = data.inspector.tasksVal;
+    }
+
+    // Focus single pane logic & sync with sidebar + workstations
+    function focusPane(paneId) {
+      const pane1 = document.getElementById('pane-1');
+      const pane2 = document.getElementById('pane-2');
+      const ws1 = document.getElementById('workstation-1');
+      const ws2 = document.getElementById('workstation-2');
+      const sa1 = document.getElementById('sidebar-agent-1');
+      const sa2 = document.getElementById('sidebar-agent-2');
+
+      const theme = mapThemes[workspacesData[currentWorkspace].mapTheme || 'forge'];
+
+      if (paneId === 1) {
+        if(pane1) pane1.className = 'pane focused';
+        if(pane2) pane2.className = 'pane';
+        if(ws1) ws1.className = 'workstation desk-1 selected';
+        if(ws2) ws2.className = 'workstation desk-2';
+
+        if(sa1) {
+          sa1.className = 'agent-sidebar-card active';
+          sa1.querySelector('.status-dot').className = 'status-dot';
+        }
+        if(sa2) {
+          sa2.className = 'agent-sidebar-card';
+          sa2.querySelector('.status-dot').className = 'status-dot idle';
+        }
+
+        document.getElementById('inspector-avatar').innerText = theme.sprites.agent1;
+        document.getElementById('inspector-name').innerText = 'searching-for-auth-bug';
+        document.getElementById('inspector-title').innerText = '🟢 Active Process';
+      } else {
+        if(pane2) pane2.className = 'pane focused';
+        if(pane1) pane1.className = 'pane';
+        if(ws2) ws2.className = 'workstation desk-2 selected';
+        if(ws1) ws1.className = 'workstation desk-1';
+
+        if(sa2) {
+          sa2.className = 'agent-sidebar-card active';
+          sa2.querySelector('.status-dot').className = 'status-dot';
+        }
+        if(sa1) {
+          sa1.className = 'agent-sidebar-card';
+          sa1.querySelector('.status-dot').className = 'status-dot idle';
+        }
+
+        document.getElementById('inspector-avatar').innerText = theme.sprites.agent2;
+        document.getElementById('inspector-name').innerText = 'orchestrating-spec-review';
+        document.getElementById('inspector-title').innerText = '🟢 Active Process';
+      }
+    }
+
+    function selectTab(tabId) {
+      const tabNames = {
+        1: 'Tab 1',
+        2: 'Tab 2',
+        3: 'Tab 3'
+      };
+
+      [1, 2, 3].forEach(id => {
+        const btn = document.getElementById(`tab-btn-${id}`);
+        if (btn) {
+          const isActive = (id === tabId);
+          btn.className = `term-tab ${isActive ? 'active' : ''}`;
+          const spanName = btn.querySelector('span');
+          if (spanName) {
+            spanName.innerText = tabNames[id];
+          }
+        }
+      });
+
+      const tabInfo = tabsData[tabId];
+      if (tabInfo) {
+        const gridContainer = document.getElementById('grid-content');
+        if (gridContainer) {
+          gridContainer.className = `term-split-grid ${tabInfo.gridClass}`;
+          gridContainer.innerHTML = tabInfo.html;
+        }
+
+        if (tabInfo.inspector) {
+          const insp = tabInfo.inspector;
+          if (document.getElementById('inspector-avatar')) document.getElementById('inspector-avatar').innerText = insp.avatar;
+          if (document.getElementById('inspector-name')) document.getElementById('inspector-name').innerText = insp.name;
+          if (document.getElementById('inspector-title')) document.getElementById('inspector-title').innerText = insp.title;
+          if (document.getElementById('hp-val')) document.getElementById('hp-val').innerText = insp.hpVal;
+          if (document.getElementById('hp-bar')) document.getElementById('hp-bar').style.width = insp.hpVal;
+          if (document.getElementById('mp-val')) document.getElementById('mp-val').innerText = insp.mpVal;
+          if (document.getElementById('mp-bar')) document.getElementById('mp-bar').style.width = insp.mpVal;
+          if (document.getElementById('tasks-val')) document.getElementById('tasks-val').innerText = insp.tasksVal;
+        }
+      }
+    }
+
+    function selectTabAndPane(tabId, paneId) {
+      const termContainer = document.getElementById('terminal-container');
+      if (termContainer && termContainer.offsetHeight < 150) {
+        termContainer.style.height = '50%';
+      }
+
+      selectTab(tabId);
+      focusPane(paneId);
+
+      const targetPane = document.getElementById(`pane-${paneId}`);
+      if (targetPane) {
+        targetPane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    // Tab switching logic (100% pi Agents)
+    const tabsData = {
+      1: {
+        gridClass: 'grid-2',
+        inspector: { avatar: '🧙‍♂️', name: 'searching-for-auth-bug', title: '🟢 Active Process', hpVal: '82%', hpWidth: '82%', mpVal: '61%', mpWidth: '61%', tasksVal: '14 / 20 (70%)' },
+        html: `
+          <div class="pane focused" id="pane-1" onclick="focusPane(1)">
+            <div class="pane-header">
+              <span>searching-for-auth-bug</span>
+              <span>xterm 80x24</span>
+            </div>
+            <div class="log-line"><span class="log-prompt">axel@hephaestus</span>:<span class="log-info">~/Experiments/Hephaestus</span>$ pi --rpc</div>
+            <div class="log-line log-dim">[RPC System initialized] Model: claude-3-7-sonnet</div>
+            <div class="log-line"><span class="log-info">[tool_use: edit]</span> path: "src/auth.rs" (lines 42-58)</div>
+            <div class="log-line"><span class="log-prompt">[tool_use: bash]</span> command: "cargo test --package auth"</div>
+            <div class="log-line">Running 4 tests...</div>
+            <div class="log-line">test auth::tests::test_jwt_validation ... <span style="color: #00ff66;">ok</span></div>
+            <div class="log-line" style="color: #ffb703;">Test result: ok. 4 passed; 0 failed.</div>
+            <div class="log-line"><span class="log-prompt">Coder Agent #1></span> Session task complete. Updated auth middleware!</div>
+          </div>
+
+          <div class="pane" id="pane-2" onclick="focusPane(2)">
+            <div class="pane-header">
+              <span>orchestrating-spec-review</span>
+              <span>xterm 80x24</span>
+            </div>
+            <div class="log-line"><span class="log-prompt">axel@hephaestus</span>:<span class="log-info">~/Experiments/Hephaestus</span>$ pi --rpc</div>
+            <div class="log-line log-dim">[RPC System initialized] Model: claude-3-7-sonnet | Role: Architect</div>
+            <div class="log-line"><span class="log-info">[tool_use: read]</span> path: "specs/02-system-architecture.md"</div>
+            <div class="log-line"><span class="log-prompt">Architect></span> System architecture specification verified.</div>
+          </div>
+        `
+      },
+      2: {
+        gridClass: 'grid-1',
+        inspector: { avatar: '🧑‍💻', name: 'executing-cargo-test', title: '🟢 Single Pane Agent', hpVal: '98%', hpWidth: '98%', mpVal: '12%', mpWidth: '12%', tasksVal: '6 / 6 (100%)' },
+        html: `
+          <div class="pane focused">
+            <div class="pane-header">
+              <span>executing-cargo-test</span>
+              <span>xterm 160x24</span>
+            </div>
+            <div class="log-line"><span class="log-prompt">axel@hephaestus</span>:<span class="log-info">~/Experiments/Hephaestus</span>$ pi --rpc</div>
+            <div class="log-line log-dim">[RPC System initialized] Model: claude-3-7-sonnet | Role: QA Reviewer</div>
+            <div class="log-line"><span class="log-info">[tool_use: bash]</span> command: "cargo test"</div>
+            <div class="log-line">Running workspace test suite...</div>
+            <div class="log-line" style="color: #00ff66;">12 passed; 0 failed. All suites verified cleanly!</div>
+            <div class="log-line"><span class="log-prompt">QA Reviewer></span> Code changes verified and ready to commit.</div>
+          </div>
+        `
+      },
+      3: {
+        gridClass: 'grid-4',
+        inspector: { avatar: '⚡', name: 'Tab 3 pi Swarm Grid', title: '🟢 4 Split pi Panes Active', hpVal: '90%', hpWidth: '90%', mpVal: '45%', mpWidth: '45%', tasksVal: '28 / 30 (93%)' },
+        html: `
+          <div class="pane focused">
+            <div class="pane-header"><span>refactoring-main</span></div>
+            <div class="log-line"><span class="log-prompt">pi></span> Editing src/main.rs</div>
+          </div>
+          <div class="pane">
+            <div class="pane-header"><span>verifying-tests</span></div>
+            <div class="log-line"><span class="log-prompt">pi></span> Running cargo test</div>
+          </div>
+          <div class="pane">
+            <div class="pane-header"><span>cleaning-dead-code</span></div>
+            <div class="log-line"><span class="log-prompt">pi></span> Cleaning dead code...</div>
+          </div>
+          <div class="pane">
+            <div class="pane-header"><span>updating-changelog</span></div>
+            <div class="log-line"><span class="log-prompt">pi></span> Updating CHANGELOG.md</div>
+          </div>
+        `
+      }
+    };
+
+    // 2D World Map Drag & Pan Logic
+    const gameContainer = document.getElementById('game-container');
+    const pixelMap = document.getElementById('pixel-map-area');
+    let isMapPanning = false;
+    let panX = 0;
+    let panY = 0;
+    let startX = 0;
+    let startY = 0;
+
+    gameContainer.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.workstation, .agent-card, .map-selector-box, .resizer-bar, .terminal-container')) {
+        return;
+      }
+      isMapPanning = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+      pixelMap.classList.add('panning');
+      document.body.style.cursor = 'grabbing';
+    });
+
+    // Interactive Horizontal Drag-to-Resize Logic for Left Sidebar Width
+    const sidebarResizer = document.getElementById('sidebar-resizer');
+    const sidebar = document.getElementById('sidebar');
+    let isSidebarDragging = false;
+
+    sidebarResizer.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      isSidebarDragging = true;
+      sidebarResizer.classList.add('dragging');
+      document.body.style.cursor = 'col-resize';
+    });
+
+    // Interactive Internal Vertical Drag-to-Resize Logic inside Sidebar (Workspaces vs Agents Height)
+    const sidebarInnerResizer = document.getElementById('sidebar-inner-resizer');
+    const sidebarTop = document.getElementById('sidebar-top');
+    const sidebarBottom = document.getElementById('sidebar-bottom');
+    let isSidebarInnerDragging = false;
+
+    sidebarInnerResizer.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      isSidebarInnerDragging = true;
+      sidebarInnerResizer.classList.add('dragging');
+      document.body.style.cursor = 'row-resize';
+    });
+
+    // Interactive Floating Terminal Drawer Drag Resizer Logic (Slides Terminal UP/DOWN over Background 2D Map)
+    const resizer = document.getElementById('resizer-bar');
+    const termContainer = document.getElementById('terminal-container');
+    const viewport = document.getElementById('viewport');
+    let isDragging = false;
+
+    resizer.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      isDragging = true;
+      resizer.classList.add('dragging');
+      termContainer.classList.add('resizing');
+      document.body.style.cursor = 'row-resize';
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (isMapPanning) {
+        panX = e.clientX - startX;
+        panY = e.clientY - startY;
+        panX = Math.max(-250, Math.min(250, panX));
+        panY = Math.max(-150, Math.min(150, panY));
+        pixelMap.style.transform = `translate(${panX}px, ${panY}px)`;
+      }
+
+      if (isSidebarDragging) {
+        e.preventDefault();
+        const sidebarRect = sidebar.getBoundingClientRect();
+        let newWidth = e.clientX - sidebarRect.left;
+        newWidth = Math.max(140, Math.min(600, newWidth));
+        sidebar.style.width = `${newWidth}px`;
+      }
+
+      if (isSidebarInnerDragging) {
+        const sidebarRect = sidebar.getBoundingClientRect();
+        const relativeY = e.clientY - sidebarRect.top;
+        const totalHeight = sidebarRect.height;
+        let percentage = (relativeY / totalHeight) * 100;
+        percentage = Math.max(20, Math.min(80, percentage));
+        sidebarTop.style.height = `${percentage}%`;
+        sidebarBottom.style.height = `${100 - percentage}%`;
+      }
+
+      if (isDragging) {
+        e.preventDefault();
+        const viewportRect = viewport.getBoundingClientRect();
+        let newHeight = viewportRect.bottom - e.clientY;
+        const minHeight = 8;
+        const maxHeight = viewportRect.height;
+        newHeight = Math.max(minHeight, Math.min(maxHeight, newHeight));
+        termContainer.style.height = `${newHeight}px`;
+      }
+    });
+
+    document.addEventListener('mouseup', () => {
+      if (isMapPanning) {
+        isMapPanning = false;
+        pixelMap.classList.remove('panning');
+      }
+      if (isSidebarDragging) {
+        isSidebarDragging = false;
+        sidebarResizer.classList.remove('dragging');
+        document.body.style.cursor = 'default';
+      }
+      if (isSidebarInnerDragging) {
+        isSidebarInnerDragging = false;
+        sidebarInnerResizer.classList.remove('dragging');
+        document.body.style.cursor = 'default';
+      }
+      if (isDragging) {
+        isDragging = false;
+        resizer.classList.remove('dragging');
+        termContainer.classList.remove('resizing');
+        document.body.style.cursor = 'default';
+      }
+    });
+  </script>
+
+</body>
+</html>
