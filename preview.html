@@ -103,7 +103,7 @@
 
     /* Horizontal Drag Resizer Bar for Sidebar Width */
     .sidebar-resizer {
-      width: 6px;
+      width: 8px;
       background: var(--border-color);
       cursor: col-resize;
       display: flex;
@@ -124,6 +124,7 @@
       width: 2px;
       background: rgba(255,255,255,0.4);
       border-radius: 2px;
+      pointer-events: none;
     }
 
     .sidebar-section-top {
@@ -582,29 +583,39 @@
       z-index: 40;
       box-shadow: 0 -10px 30px rgba(0,0,0,0.7);
       transition: height 0.05s linear;
+      overflow: hidden;
     }
 
     /* Vertical Drag Resizer Bar Attached to Terminal Drawer Top */
     .resizer-bar {
       position: absolute;
-      top: -6px;
+      top: 0;
       left: 0;
       width: 100%;
-      height: 12px;
-      background: var(--border-color);
+      height: 16px;
       cursor: row-resize;
       display: flex;
       align-items: center;
       justify-content: center;
+      z-index: 100;
+    }
+
+    .resizer-bar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--border-color);
       transition: background 0.15s;
-      z-index: 50;
     }
 
     .terminal-container.resizing {
       transition: none !important;
     }
 
-    .resizer-bar:hover, .resizer-bar.dragging {
+    .resizer-bar:hover::before, .resizer-bar.dragging::before {
       background: var(--accent-cyan);
       box-shadow: 0 0 12px var(--accent-cyan);
     }
@@ -614,6 +625,8 @@
       height: 2px;
       background: rgba(255,255,255,0.4);
       border-radius: 2px;
+      z-index: 101;
+      pointer-events: none;
     }
 
     /* Herdr Terminal Tabs (Compact Natural Tab Widths) */
@@ -680,6 +693,8 @@
       flex: 1;
       height: calc(100% - 37px);
       display: flex;
+      min-height: 0;
+      overflow: hidden;
     }
 
     .term-split-grid {
@@ -688,6 +703,8 @@
       height: 100%;
       gap: 2px;
       background: var(--border-color);
+      min-height: 0;
+      overflow: hidden;
     }
 
     .grid-2 { grid-template-columns: 1fr 1fr; }
@@ -739,9 +756,6 @@
     </div>
 
     <div class="header-center">
-      <div class="workspace-chip">
-        WORKSPACE: <span class="workspace-name" id="current-workspace-name">HEPHAESTUS</span>
-      </div>
     </div>
 
     <div class="header-right">
@@ -938,12 +952,12 @@
           </div>
 
           <div class="term-tab" id="tab-btn-2" onclick="selectTab(2)">
-            <span>⚪ Tab 2</span>
+            <span>Tab 2</span>
             <span class="tab-close" onclick="event.stopPropagation(); alert('Closing Tab 2...')">×</span>
           </div>
 
           <div class="term-tab" id="tab-btn-3" onclick="selectTab(3)">
-            <span>⚪ Tab 3</span>
+            <span>Tab 3</span>
             <span class="tab-close" onclick="event.stopPropagation(); alert('Closing Tab 3...')">×</span>
           </div>
           
@@ -1044,7 +1058,7 @@
             <span class="tab-close" onclick="event.stopPropagation(); alert('Closing Tab 1...')">×</span>
           </div>
           <div class="term-tab" id="tab-btn-2" onclick="selectTab(2)">
-            <span>⚪ Tab 2</span>
+            <span>Tab 2</span>
             <span class="tab-close" onclick="event.stopPropagation(); alert('Closing Tab 2...')">×</span>
           </div>
           <div class="btn-new-tab" onclick="alert('Creating new Herdr Terminal Tab...')" title="New Tab">+</div>
@@ -1126,7 +1140,7 @@
         `,
         tabsHtml: `
           <div class="term-tab active" id="tab-btn-1">
-            <span>⚪ Tab 1</span>
+            <span>Tab 1</span>
           </div>
           <div class="btn-new-tab" onclick="alert('Creating new Herdr Terminal Tab...')" title="New Tab">+</div>
         `,
@@ -1180,7 +1194,8 @@
     // Workspace Switching Logic (Loads saved Map Theme, Sprites, AGENTS list, & Terminal Container!)
     function selectWorkspace(wsName) {
       currentWorkspace = wsName;
-      document.getElementById('current-workspace-name').innerText = wsName.toUpperCase();
+      const wsNameEl = document.getElementById('current-workspace-name');
+      if (wsNameEl) wsNameEl.innerText = wsName.toUpperCase();
       ['ws-hephaestus', 'ws-webapp', 'ws-experiments'].forEach(id => {
         if(document.getElementById(id)) document.getElementById(id).classList.remove('active');
       });
@@ -1284,9 +1299,60 @@
       }
     }
 
+    function selectTab(tabId) {
+      const tabNames = {
+        1: 'Tab 1',
+        2: 'Tab 2',
+        3: 'Tab 3'
+      };
+
+      [1, 2, 3].forEach(id => {
+        const btn = document.getElementById(`tab-btn-${id}`);
+        if (btn) {
+          const isActive = (id === tabId);
+          btn.className = `term-tab ${isActive ? 'active' : ''}`;
+          const spanName = btn.querySelector('span');
+          if (spanName) {
+            spanName.innerText = tabNames[id];
+          }
+        }
+      });
+
+      const tabInfo = tabsData[tabId];
+      if (tabInfo) {
+        const gridContainer = document.getElementById('grid-content');
+        if (gridContainer) {
+          gridContainer.className = `term-split-grid ${tabInfo.gridClass}`;
+          gridContainer.innerHTML = tabInfo.html;
+        }
+
+        if (tabInfo.inspector) {
+          const insp = tabInfo.inspector;
+          if (document.getElementById('inspector-avatar')) document.getElementById('inspector-avatar').innerText = insp.avatar;
+          if (document.getElementById('inspector-name')) document.getElementById('inspector-name').innerText = insp.name;
+          if (document.getElementById('inspector-title')) document.getElementById('inspector-title').innerText = insp.title;
+          if (document.getElementById('hp-val')) document.getElementById('hp-val').innerText = insp.hpVal;
+          if (document.getElementById('hp-bar')) document.getElementById('hp-bar').style.width = insp.hpVal;
+          if (document.getElementById('mp-val')) document.getElementById('mp-val').innerText = insp.mpVal;
+          if (document.getElementById('mp-bar')) document.getElementById('mp-bar').style.width = insp.mpVal;
+          if (document.getElementById('tasks-val')) document.getElementById('tasks-val').innerText = insp.tasksVal;
+        }
+      }
+    }
+
     function selectTabAndPane(tabId, paneId) {
+      const termContainer = document.getElementById('terminal-container');
+      if (termContainer && termContainer.offsetHeight < 150) {
+        termContainer.style.height = '50%';
+      }
+
       selectTab(tabId);
       focusPane(paneId);
+
+      const targetPane = document.getElementById(`pane-${paneId}`);
+      if (targetPane) {
+        targetPane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     }
 
     // Tab switching logic (100% pi Agents)
@@ -1364,6 +1430,26 @@
       }
     };
 
+    // 2D World Map Drag & Pan Logic
+    const gameContainer = document.getElementById('game-container');
+    const pixelMap = document.getElementById('pixel-map-area');
+    let isMapPanning = false;
+    let panX = 0;
+    let panY = 0;
+    let startX = 0;
+    let startY = 0;
+
+    gameContainer.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.workstation, .agent-card, .map-selector-box, .resizer-bar, .terminal-container')) {
+        return;
+      }
+      isMapPanning = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+      pixelMap.classList.add('panning');
+      document.body.style.cursor = 'grabbing';
+    });
+
     // Interactive Horizontal Drag-to-Resize Logic for Left Sidebar Width
     const sidebarResizer = document.getElementById('sidebar-resizer');
     const sidebar = document.getElementById('sidebar');
@@ -1397,6 +1483,7 @@
 
     resizer.addEventListener('mousedown', (e) => {
       e.preventDefault();
+      e.stopPropagation();
       isDragging = true;
       resizer.classList.add('dragging');
       termContainer.classList.add('resizing');
@@ -1413,8 +1500,10 @@
       }
 
       if (isSidebarDragging) {
-        let newWidth = e.clientX;
-        newWidth = Math.max(160, Math.min(450, newWidth));
+        e.preventDefault();
+        const sidebarRect = sidebar.getBoundingClientRect();
+        let newWidth = e.clientX - sidebarRect.left;
+        newWidth = Math.max(140, Math.min(600, newWidth));
         sidebar.style.width = `${newWidth}px`;
       }
 
@@ -1429,14 +1518,13 @@
       }
 
       if (isDragging) {
+        e.preventDefault();
         const viewportRect = viewport.getBoundingClientRect();
-        const relativeY = e.clientY - viewportRect.top;
-        const totalHeight = viewportRect.height;
-        let percentage = 100 - ((relativeY / totalHeight) * 100);
-
-        // Slide terminal drawer height between 5% (World View) and 95% (Terminal View)
-        percentage = Math.max(5, Math.min(95, percentage));
-        termContainer.style.height = `${percentage}%`;
+        let newHeight = viewportRect.bottom - e.clientY;
+        const minHeight = 8;
+        const maxHeight = viewportRect.height;
+        newHeight = Math.max(minHeight, Math.min(maxHeight, newHeight));
+        termContainer.style.height = `${newHeight}px`;
       }
     });
 
