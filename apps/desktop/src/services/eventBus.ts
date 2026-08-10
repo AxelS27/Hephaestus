@@ -1,6 +1,7 @@
-import { AgentActivityEvent } from '@hephaestus/event-model';
+// Simple event bus for cross-component communication
 
-type EventCallback = (event: AgentActivityEvent) => void;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type EventCallback = (data: any) => void;
 
 class EventBusService {
   private listeners: Map<string, EventCallback[]> = new Map();
@@ -21,10 +22,11 @@ class EventBusService {
     );
   }
 
-  public emit(eventType: string, event: AgentActivityEvent) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  public emit(eventType: string, data: any) {
     const list = this.listeners.get(eventType);
     if (list) {
-      list.forEach((cb) => cb(event));
+      list.forEach((cb) => cb(data));
     }
   }
 }

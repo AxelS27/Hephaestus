@@ -11,12 +11,14 @@
   },
   "dependencies": {
     "@hephaestus/event-model": "*",
+    "@tauri-apps/api": "^2.11.1",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/addon-webgl": "^0.18.0",
+    "@xterm/xterm": "^5.5.0",
     "phaser": "^3.80.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "@xterm/xterm": "^5.5.0",
-    "@xterm/addon-fit": "^0.10.0",
-    "@xterm/addon-webgl": "^0.18.0"
+    "sharp": "^0.35.3"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.0.0",

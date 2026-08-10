@@ -20,7 +20,44 @@
   --text-dim: #9e9aab;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* { 
+  box-sizing: border-box; 
+  margin: 0; 
+  padding: 0; 
+  scrollbar-width: thin;
+  scrollbar-color: #8c583a rgba(0, 0, 0, 0.15);
+}
+
+/* ==========================================================================
+   Global Retro Pixel Scrollbar Styles (Sprout Lands Aesthetic)
+   ========================================================================== */
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.2);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #8c583a;
+  border: 1px solid #4a2c17;
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #ff922b;
+  border-color: #d9480f;
+}
+
+::-webkit-scrollbar-corner {
+  background: rgba(0, 0, 0, 0.2);
+}
 
 body {
   background-color: var(--bg-dark);
@@ -43,21 +80,432 @@ body {
   overflow: hidden;
 }
 
-header {
-  background: var(--panel-bg);
-  border-bottom: 3px solid var(--pixel-black);
-  padding: 10px 20px;
+header.custom-titlebar {
+  background: var(--header-bg, #7a4e32);
+  border-bottom: 4px solid var(--header-border-color, #4a2c17);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+  padding: 6px 14px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   z-index: 100;
+  user-select: none;
+  -webkit-app-region: drag;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.custom-titlebar button,
+.custom-titlebar a,
+.custom-titlebar input {
+  -webkit-app-region: no-drag;
 }
 
 .brand {
   font-family: 'SproutLandsFont', 'Press Start 2P', cursive;
-  font-size: 16px;
-  color: var(--accent-gold);
-  text-shadow: 2px 2px 0 var(--pixel-black);
+  font-size: 14px;
+  color: var(--header-title-color, #fff3c4);
+  text-shadow: 2px 2px 0 #3d2412;
+  transition: color 0.2s ease;
+}
+
+.sandbox-trigger-btn {
+  background: #6b4b5b;
+  border: 2px solid #281520;
+  box-shadow: 1px 1px 0 #281520;
+  color: #f3e5c2;
+  font-family: 'SproutLandsFont', 'Press Start 2P', cursive;
+  font-size: 9px;
+  padding: 4px 10px;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition: background-color 0.1s ease;
+}
+
+.sandbox-trigger-btn:hover {
+  background: #aa7959;
+}
+
+/* ==========================================================================
+   Profile Sandbox Modal Styles (Sprout Lands Palette)
+   ========================================================================== */
+
+.sandbox-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(18, 14, 22, 0.85);
+  backdrop-filter: blur(4px);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.sandbox-modal-card {
+  width: 1280px;
+  max-width: 96vw;
+  height: 800px;
+  max-height: 94vh;
+  background: #dcb98a;
+  border: 4px solid #472d3c;
+  box-shadow: 4px 4px 0 #281520, inset 0 0 10px #aa7959;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sandbox-modal-header {
+  padding: 10px 14px;
+  background: #6b4b5b;
+  border-bottom: 4px solid #472d3c;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sandbox-title {
+  font-family: 'SproutLandsFont', 'Press Start 2P', cursive;
+  font-size: 12px;
+  color: #f3e5c2;
+  text-shadow: 1px 1px 0 #281520;
+}
+
+.sandbox-close-btn {
+  background: #90625d;
+  border: 2px solid #472d3c;
+  color: #f3f4e7;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  padding: 4px 8px;
+  cursor: pointer;
+  box-shadow: 1px 1px 0 #281520;
+}
+
+.sandbox-close-btn:hover {
+  background: #e43b44;
+}
+
+.sandbox-modal-body {
+  flex: 1;
+  background: #181224;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: hidden;
+  position: relative;
+  padding: 10px;
+}
+
+.sandbox-canvas-wrapper {
+  flex: 1;
+  height: 100%;
+  min-width: 0;
+  min-height: 400px;
+  position: relative;
+  border: 3px solid #472d3c;
+  box-shadow: 2px 2px 0 #281520;
+  overflow: hidden;
+}
+
+/* Floating Camera Controls Overlay in Sandbox */
+.sandbox-floating-controls {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 10;
+  display: flex;
+  gap: 6px;
+  background: rgba(40, 21, 32, 0.85);
+  padding: 6px;
+  border: 2px solid #472d3c;
+  border-radius: 4px;
+  backdrop-filter: blur(4px);
+  box-shadow: 2px 2px 0 #120e16;
+}
+
+.sandbox-control-btn {
+  background: #6b4b5b;
+  border: 2px solid #472d3c;
+  color: #f3e5c2;
+  font-family: 'SproutLandsFont', 'Press Start 2P', monospace;
+  font-size: 10px;
+  padding: 6px 10px;
+  cursor: pointer;
+  box-shadow: 1px 1px 0 #281520;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.sandbox-control-btn:hover {
+  background: #2ce8f5;
+  color: #120e16;
+  border-color: #181224;
+}
+
+.sandbox-control-btn:active {
+  transform: translate(1px, 1px);
+}
+
+/* Right Sidebar Tile Explorer */
+.sandbox-right-sidebar {
+  width: 270px;
+  background: #281520;
+  border: 3px solid #472d3c;
+  box-shadow: 2px 2px 0 #120e16;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.sidebar-section-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #472d3c;
+}
+
+.sidebar-title {
+  font-family: 'SproutLandsFont', 'Press Start 2P', cursive;
+  font-size: 10px;
+  color: #f3e5c2;
+}
+
+/* 4-Column Visual Tile Grid */
+.sandbox-tile-grid {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 54px;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.sandbox-grid-cell {
+  position: relative;
+  background: #3a2232;
+  border: 2px solid #472d3c;
+  box-shadow: 2px 2px 0 #120e16;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: all 0.15s ease;
+}
+
+.sandbox-grid-cell:hover {
+  background: #4a2d42;
+  border-color: #feae34;
+  transform: scale(1.05);
+}
+
+.sandbox-grid-cell.active {
+  border-color: #2ce8f5 !important;
+  background: #4a2d42;
+  box-shadow: 2px 2px 0 #120e16, 0 0 8px rgba(44, 232, 245, 0.7);
+}
+
+.grid-cell-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.grid-cell-color {
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+}
+
+.grid-cell-icon {
+  font-size: 18px;
+}
+
+.grid-collision-dot {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  font-size: 9px;
+  background: rgba(0, 0, 0, 0.75);
+  padding: 1px 2px;
+  border-radius: 3px;
+  cursor: pointer;
+  line-height: 1;
+  transition: transform 0.1s ease;
+}
+
+.grid-collision-dot:hover {
+  transform: scale(1.2);
+}
+
+.grid-cell-del {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 10px;
+  color: #ff6b6b;
+  background: rgba(0, 0, 0, 0.85);
+  width: 15px;
+  height: 15px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+  line-height: 1;
+  font-weight: bold;
+}
+
+.sandbox-grid-cell:hover .grid-cell-del {
+  display: flex;
+}
+
+.sandbox-grid-cell.selected-delete {
+  border-color: #ff6b6b !important;
+  box-shadow: 0 0 8px rgba(255, 107, 107, 0.8), inset 0 0 10px rgba(228, 59, 68, 0.5);
+  background: #5c202a;
+}
+
+.grid-select-check {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  background: #ff6b6b;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: bold;
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  line-height: 1;
+}
+
+.sandbox-modal-footer {
+  padding: 10px 14px;
+  background: #6b4b5b;
+  border-top: 4px solid #472d3c;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sandbox-palette {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.palette-label {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 9px;
+  color: #f3e5c2;
+  margin-right: 4px;
+}
+
+.sandbox-tile-btn {
+  padding: 5px 8px;
+  background: #f3e5c2;
+  border: 2px solid #472d3c;
+  box-shadow: 1px 1px 0 #281520;
+  color: #472d3c;
+  font-family: 'SproutLandsFont', 'Silkscreen', monospace;
+  font-size: 10px;
+  cursor: pointer;
+  transition: transform 0.05s ease;
+}
+
+.sandbox-tile-btn:hover {
+  background: #e8cfa6;
+}
+
+.sandbox-tile-btn.active {
+  background: #b5e882;
+  border-width: 3px;
+  font-weight: 700;
+  color: #1b4d0e;
+  box-shadow: 2px 2px 0 #1b4d0e;
+}
+
+.sandbox-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sprout-btn {
+  padding: 6px 12px;
+  font-family: 'SproutLandsFont', 'Press Start 2P', cursive;
+  font-size: 9px;
+  border: 2px solid #472d3c;
+  box-shadow: 2px 2px 0 #281520;
+  cursor: pointer;
+}
+
+.sprout-btn.danger {
+  background: #90625d;
+  color: #ffffff;
+}
+
+.sprout-btn.danger:hover {
+  background: #e43b44;
+}
+
+.sprout-btn.success {
+  background: #78d040;
+  color: #1b4d0e;
+}
+
+.sprout-btn.success:hover {
+  background: #88e44c;
+}
+
+.window-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  -webkit-app-region: no-drag;
+}
+
+.win-btn {
+  width: 22px;
+  height: 22px;
+  background: #6b4b5b;
+  border: 2px solid #281520;
+  box-shadow: 1px 1px 0 #281520;
+  color: #f3e5c2;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+  transition: background-color 0.1s ease;
+}
+
+.win-btn:hover {
+  background: #aa7959;
+}
+
+.win-btn.close:hover {
+  background: #e43b44;
+  color: #ffffff;
 }
 
 .app-body {
@@ -80,6 +528,375 @@ header {
   overflow: hidden;
   flex-shrink: 0;
   z-index: 80;
+}
+
+/* Sprout Lands UI Asset Pack Styled Sidebar
+   Exact Palette Extracted from Sprout Lands Asset Pack:
+   - Panel BG: #dcb98a (Light Sand/Wood) / #e8cfa6 (Highlight Sand)
+   - Inner Card/Slot BG: #f3e5c2 (Light Cream) / #c49a6c (Warm Tan)
+   - Dark Borders: #90625d, #aa7959, #6b4b5b, #472d3c
+   - Banners: #6b4b5b / #472d3c (Deep Wood Purple/Brown)
+   - Active Green: #78d040, #54cc26, #35841e
+   - Text: #472d3c (Dark Wood Brown) / #f3f4e7 (Cream)
+   ========================================================================== */
+
+.sprout-sidebar {
+  width: 240px;
+  min-width: 160px;
+  max-width: 500px;
+  background: var(--sidebar-bg, #f4d3a1);
+  background-image: 
+    radial-gradient(#e5bb82 18%, transparent 19%),
+    radial-gradient(#e5bb82 18%, transparent 19%);
+  background-size: 8px 8px;
+  background-position: 0 0, 4px 4px;
+  border-right: 4px solid var(--header-border-color, #5c3d28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+  z-index: 80;
+  box-shadow: inset -3px 0 0 #d9a86c;
+}
+
+.sprout-sidebar-header {
+  padding: 10px 8px 8px 8px;
+  background: #6b4b5b;
+  border-bottom: 4px solid #472d3c;
+  box-shadow: inset 0 -3px 0 #35202c;
+}
+
+.sprout-title-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #472d3c;
+  border: 2px solid #35202c;
+  box-shadow: 2px 2px 0 #281520;
+  padding: 6px 10px;
+}
+
+.sprout-icon-gem {
+  font-size: 14px;
+}
+
+.sprout-title-text {
+  font-family: 'SproutLandsFont', 'Press Start 2P', cursive;
+  font-size: 10px;
+  color: #f3e5c2;
+  text-shadow: 1px 1px 0 #281520;
+  letter-spacing: 0.5px;
+}
+
+.sprout-sidebar-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  padding: 0;
+}
+
+.sprout-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow-y: auto;
+  min-height: 50px;
+  width: 100%;
+}
+
+.sprout-section.lower-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow-y: auto;
+  min-height: 50px;
+  width: 100%;
+}
+
+.sprout-section-resizer {
+  height: 10px;
+  margin: 2px 0;
+  cursor: row-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  position: relative;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.sprout-section-resizer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 3px;
+  height: 3px;
+  border-top: 3px dashed #aa7959;
+}
+
+.sprout-section-resizer:hover::before,
+.sprout-section-resizer.dragging::before {
+  border-top: 3px solid #78d040;
+}
+
+.sprout-section-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  margin: 0 0 8px 0;
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.sprout-section-banner.workspaces-banner {
+  background: #e64980;
+  border-top: 2px solid #f783ac;
+  border-bottom: 3px solid #a61e4d;
+  box-shadow: inset 0 2px 0 #f783ac;
+}
+
+.sprout-section-banner.workspaces-banner .sprout-banner-text {
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #a61e4d;
+}
+
+.sprout-section-banner.agents-banner {
+  background: #12b886;
+  border-top: 2px solid #38d9a9;
+  border-bottom: 3px solid #087f5b;
+  box-shadow: inset 0 2px 0 #38d9a9;
+}
+
+.sprout-section-banner.agents-banner .sprout-banner-text {
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #087f5b;
+}
+
+.sprout-banner-icon {
+  font-size: 15px;
+}
+
+.sprout-banner-text {
+  font-family: 'SproutLandsFont', 'Press Start 2P', cursive;
+  font-size: 11px;
+  color: #f3f4e7;
+  text-shadow: 1px 1px 0 #281520;
+  letter-spacing: 0.5px;
+}
+
+.sprout-item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 0 6px;
+  box-sizing: border-box;
+}
+
+.sprout-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--sidebar-card-bg, #fffcf5);
+  border: 2px solid var(--sidebar-card-border, #694328);
+  box-shadow: 2px 2px 0 #3d2412;
+  cursor: pointer;
+  transition: transform 0.05s ease, background-color 0.12s ease, border-color 0.12s ease;
+  position: relative;
+}
+
+.sprout-card:hover {
+  background: #fff3bf;
+  transform: translateY(-1px);
+}
+
+.sprout-card:active {
+  transform: translateY(1px);
+  box-shadow: 1px 1px 0 #3d2412;
+}
+
+.sprout-card.active {
+  background: var(--sidebar-card-bg, #fff9db);
+  border: 2px solid var(--sidebar-active-border, #ff922b);
+  border-left: 6px solid var(--sidebar-active-border, #ff922b);
+  box-shadow: 2px 2px 0 #3d2412;
+}
+
+.sprout-card-icon {
+  font-size: 14px;
+}
+
+.sprout-avatar-slot {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  background: #ffe8cc;
+  border: 2px solid #694328;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+
+.sprout-status-dot {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #472d3c;
+}
+
+.sprout-status-dot.online {
+  background: #54cc26;
+  box-shadow: 0 0 4px #54cc26;
+}
+
+.sprout-status-dot.idle {
+  background: #feae34;
+}
+
+.sprout-card-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sprout-card-name {
+  font-family: 'SproutLandsFont', 'Silkscreen', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sidebar-text-color, #f3e5c2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sprout-card.active .sprout-card-name {
+  color: #feae34;
+  text-shadow: 1px 1px 0 #1c1018;
+}
+
+.sprout-card-sub {
+  font-size: 9px;
+  color: #c4a5b7;
+  font-family: 'Fira Code', monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sprout-card.active .sprout-card-sub {
+  color: #f5dbb5;
+}
+
+.sprout-card.active .sprout-card-name {
+  color: var(--sidebar-text-color, #281520);
+  text-shadow: none;
+}
+
+.sprout-card-sub {
+  font-size: 9px;
+  color: #90625d;
+  font-family: 'Fira Code', monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sprout-card.active .sprout-card-sub {
+  color: #6b4b5b;
+}
+
+.sprout-badge {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  padding: 3px 6px;
+  white-space: nowrap;
+  border-radius: 2px;
+}
+
+.sprout-badge.green {
+  background: #38b000;
+  color: #ffffff;
+  border: 1px solid #1b4d0e;
+  box-shadow: 1.5px 1.5px 0 #120e16;
+  text-shadow: 0.5px 0.5px 0 #1b4d0e;
+}
+
+.sprout-badge.cyan {
+  background: #00b4d8;
+  color: #ffffff;
+  border: 1px solid #03045e;
+  box-shadow: 1.5px 1.5px 0 #120e16;
+  text-shadow: 0.5px 0.5px 0 #03045e;
+}
+
+.sprout-pill-status {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  padding: 3px 6px;
+  border-radius: 2px;
+}
+
+.sprout-pill-status.active {
+  background: #ff0054;
+  color: #ffffff;
+  border: 1px solid #59001b;
+  box-shadow: 1.5px 1.5px 0 #120e16;
+  text-shadow: 0.5px 0.5px 0 #59001b;
+}
+
+.sprout-pill-status.idle {
+  background: #ffb703;
+  color: #3d2608;
+  border: 1px solid #704702;
+  box-shadow: 1.5px 1.5px 0 #120e16;
+  text-shadow: none;
+}
+
+.sprout-sidebar-footer {
+  padding: 8px;
+  background: #6b4b5b;
+  border-top: 4px solid #472d3c;
+  box-shadow: inset 0 3px 0 #90625d;
+}
+
+.sprout-pixel-btn {
+  width: 100%;
+  padding: 8px;
+  background: #78d040;
+  border: 3px solid #35841e;
+  box-shadow: 2px 2px 0 #281520, inset 0 2px 0 #a7f070;
+  color: #1b4d0e;
+  font-family: 'SproutLandsFont', 'Press Start 2P', cursive;
+  font-size: 10px;
+  text-shadow: 0.5px 0.5px 0 #a7f070;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.05s ease, background-color 0.1s ease;
+}
+
+.sprout-pixel-btn:hover {
+  background: #88e44c;
+}
+
+.sprout-pixel-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 #281520, inset 0 2px 0 #54cc26;
 }
 
 .sidebar-resizer {
@@ -191,15 +1008,22 @@ header {
   background: var(--accent-gold);
 }
 
+.terminal-drawer-container {
+  background: var(--terminal-bg, #120e16);
+  border-top: 4px solid var(--terminal-border-color, #472d3c);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
 .term-tabs {
-  background: #1c1726;
+  background: var(--terminal-bg, #1c1726);
   display: flex;
   align-items: center;
-  border-bottom: 2px solid var(--pixel-black);
+  border-bottom: 2px solid var(--terminal-border-color, #120e16);
   overflow-x: auto;
   padding-left: 4px;
   padding-top: 4px;
   flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .term-tab {
@@ -218,9 +1042,9 @@ header {
   white-space: nowrap;
 }
 .term-tab.active {
-  background: var(--pixel-black);
-  color: var(--accent-gold);
-  border-top: 3px solid var(--accent-gold);
+  background: var(--terminal-bg, #120e16);
+  color: var(--terminal-text-color, #32cd32);
+  border-top: 3px solid var(--accent-color, #feae34);
 }
 
 .pane-grid-container {
@@ -422,4 +1246,416 @@ header {
 .task-item.completed { color: var(--accent-green); }
 .task-item.in-progress { color: var(--accent-cyan); border-color: var(--accent-cyan); }
 .task-item.pending { color: var(--text-dim); opacity: 0.7; }
+
+/* Floating Recenter Camera HUD Button */
+.recenter-camera-btn {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  z-index: 30;
+  background: var(--panel-bg);
+  color: var(--text-light);
+  border: 3px solid var(--pixel-black);
+  box-shadow: 3px 3px 0 var(--pixel-black);
+  padding: 6px 12px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.recenter-camera-btn:hover {
+  background: var(--panel-card);
+  color: var(--accent-cyan);
+  box-shadow: 4px 4px 0 var(--pixel-black);
+  transform: translateY(-1px);
+}
+
+.recenter-camera-btn:active {
+  transform: translateY(1px);
+  box-shadow: 1px 1px 0 var(--pixel-black);
+}
+
+/* Collision Badge & Custom Tile Delete Controls */
+.collision-badge {
+  font-size: 8px;
+  font-family: 'Press Start 2P', monospace;
+  padding: 2px 4px;
+  border-radius: 3px;
+  border: 1px solid var(--pixel-black);
+  cursor: pointer;
+  margin-left: 4px;
+  transition: all 0.15s ease;
+}
+
+.collision-badge.solid {
+  background: #e43b44;
+  color: #ffffff;
+}
+
+.collision-badge.walkable {
+  background: #3e8914;
+  color: #ffffff;
+}
+
+.collision-badge:hover {
+  transform: scale(1.05);
+}
+
+.tile-del-btn {
+  font-size: 10px;
+  color: #e43b44;
+  margin-left: 4px;
+  padding: 0 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.tile-del-btn:hover {
+  color: #ff6b6b;
+}
+
+/* ==========================================================================
+   Spritesheet Tile Slicer & Editor Modal Styles
+   ========================================================================== */
+
+.slicer-modal-card {
+  width: 1100px;
+  max-width: 95vw;
+  height: 720px;
+  max-height: 90vh;
+}
+
+.slicer-modal-body {
+  flex: 1;
+  background: #181224;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: hidden;
+  padding: 10px;
+}
+
+.slicer-canvas-container {
+  flex: 1;
+  height: 100%;
+  min-width: 0;
+  background: #120e16;
+  border: 3px solid #472d3c;
+  box-shadow: inset 0 0 10px #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 10px;
+}
+
+.slicer-canvas {
+  image-rendering: pixelated;
+  cursor: crosshair;
+  border: 2px dashed #472d3c;
+  box-shadow: 2px 2px 0 #000000;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.slicer-controls-sidebar {
+  width: 280px;
+  background: #281520;
+  border: 3px solid #472d3c;
+  box-shadow: 2px 2px 0 #120e16;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.slicer-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slicer-label {
+  font-family: 'SproutLandsFont', 'Press Start 2P', cursive;
+  font-size: 9px;
+  color: #f3e5c2;
+}
+
+.slicer-btn-row {
+  display: flex;
+  gap: 6px;
+}
+
+.slicer-summary-box {
+  background: #3a2232;
+  border: 2px solid #472d3c;
+  padding: 8px;
+  border-radius: 4px;
+}
+
+/* ==========================================================================
+   VSCode-Style Large Settings Frame Styles
+   ========================================================================== */
+
+.vscode-settings-frame {
+  width: 960px;
+  max-width: 94vw;
+  height: 650px;
+  max-height: 90vh;
+  background: #281520;
+  border: 4px solid #472d3c;
+  box-shadow: 6px 6px 0 #120e16, 0 0 25px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.vscode-settings-header {
+  padding: 12px 16px;
+  background: #3a2232;
+  border-bottom: 3px solid #472d3c;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.vscode-settings-title {
+  font-family: 'SproutLandsFont', 'Press Start 2P', cursive;
+  color: #feae34;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vscode-search-box {
+  flex: 1;
+  max-width: 450px;
+  background: #120e16;
+  border: 2px solid #472d3c;
+  border-radius: 4px;
+  padding: 4px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vscode-search-input {
+  background: transparent;
+  border: none;
+  color: #f3e5c2;
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  width: 100%;
+  outline: none;
+}
+
+.vscode-settings-body {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  background: #181224;
+  overflow: hidden;
+}
+
+.vscode-settings-nav {
+  width: 220px;
+  background: #20121b;
+  border-right: 3px solid #472d3c;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vscode-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #c0a8b4;
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  transition: all 0.15s ease;
+}
+
+.vscode-nav-item:hover {
+  background: #3a2232;
+  color: #f3e5c2;
+}
+
+.vscode-nav-item.active {
+  background: #4a2d42;
+  color: #feae34;
+  font-weight: bold;
+  box-shadow: inset 3px 0 0 #feae34;
+}
+
+.vscode-settings-content {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.vscode-settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section-heading {
+  font-family: 'SproutLandsFont', 'Press Start 2P', cursive;
+  font-size: 11px;
+  color: #2ce8f5;
+  margin-bottom: 4px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #472d3c;
+}
+
+.setting-card {
+  background: #281520;
+  border: 2px solid #472d3c;
+  border-radius: 4px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  transition: border-color 0.15s ease;
+}
+
+.setting-card:hover {
+  border-color: #feae34;
+}
+
+.setting-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.setting-title {
+  font-family: 'Fira Code', monospace;
+  font-size: 12px;
+  font-weight: bold;
+  color: #f3e5c2;
+}
+
+.setting-desc {
+  font-size: 10px;
+  color: #a08898;
+  line-height: 1.4;
+}
+
+.vscode-number-input,
+.vscode-select-input {
+  background: #120e16;
+  color: #f3e5c2;
+  border: 2px solid #472d3c;
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  outline: none;
+}
+
+.vscode-number-input:focus,
+.vscode-select-input:focus {
+  border-color: #feae34;
+}
+
+.hotkey-table {
+  background: #281520;
+  border: 2px solid #472d3c;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hotkey-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid #3a2232;
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+}
+
+.hotkey-row:last-child {
+  border-bottom: none;
+}
+
+.hotkey-action {
+  color: #f3e5c2;
+}
+
+.hotkey-key {
+  color: #2ce8f5;
+  background: #120e16;
+  border: 1px solid #472d3c;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: bold;
+}
+
+/* Color Picker Inputs */
+.color-picker-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #281520;
+  border: 2px solid #472d3c;
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+
+.color-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.color-input-wrapper input[type="color"] {
+  -webkit-appearance: none;
+  border: 2px solid #472d3c;
+  width: 32px;
+  height: 28px;
+  border-radius: 4px;
+  cursor: pointer;
+  background: transparent;
+  padding: 0;
+}
+
+.color-input-wrapper input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.color-input-wrapper input[type="color"]::-webkit-color-swatch {
+  border: none;
+  border-radius: 2px;
+}
+
+.color-hex-text {
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  color: #feae34;
+  font-weight: bold;
+}
+
 

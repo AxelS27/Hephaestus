@@ -1,11 +1,12 @@
 # Dependencies
 node_modules/
+**/node_modules/
 
 # Build & target outputs
 dist/
+**/dist/
 target/
-apps/desktop/dist/
-apps/desktop/src-tauri/target/
+**/target/
 apps/desktop/src-tauri/gen/
 
 # Logs & OS files

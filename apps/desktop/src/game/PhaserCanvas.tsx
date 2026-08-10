@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import Phaser from 'phaser';
 import { WorldScene } from './WorldScene';
+import { eventBus } from '../services/eventBus';
 
 export function PhaserCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -18,14 +19,30 @@ export function PhaserCanvas() {
         mode: Phaser.Scale.RESIZE,
         autoCenter: Phaser.Scale.CENTER_BOTH,
       },
-      backgroundColor: '#78d040',
+      render: {
+        pixelArt: true,
+        antialias: false,
+        roundPixels: true,
+      },
+      backgroundColor: '#120e16',
       scene: [WorldScene],
     };
 
     const game = new Phaser.Game(config);
     gameInstance.current = game;
 
+    const container = containerRef.current;
+    const handleWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) {
+        e.preventDefault();
+        eventBus.emit('world-zoom', { deltaY: e.deltaY, ctrlKey: true });
+      }
+    };
+
+    container.addEventListener('wheel', handleWheel, { passive: false });
+
     return () => {
+      container.removeEventListener('wheel', handleWheel);
       game.destroy(true);
     };
   }, []);

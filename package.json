@@ -8,5 +8,8 @@
   "scripts": {
     "dev": "npm run dev --workspace=apps/desktop",
     "build": "npm run build --workspace=apps/desktop"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.3"
   }
 }

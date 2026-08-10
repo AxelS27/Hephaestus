@@ -19,7 +19,31 @@
       --text-dim: #8a99ad;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+      scrollbar-width: thin;
+      scrollbar-color: #8c583a rgba(0, 0, 0, 0.15);
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #8c583a;
+      border: 1px solid #4a2c17;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ff922b;
+    }
 
     body {
       background-color: var(--bg-dark);
@@ -209,10 +233,12 @@
     }
 
     .sidebar-item.active {
-      background: #1c243b;
-      border-color: var(--accent-cyan);
-      color: var(--accent-cyan);
-      font-weight: 600;
+      background: var(--panel-card);
+      border: 2px solid #120e16;
+      border-left: 5px solid #120e16;
+      color: var(--text-main);
+      font-weight: 700;
+      box-shadow: 3px 3px 0 #120e16;
     }
 
     /* 2-Line Prominent Agent Card in Sidebar */
@@ -777,12 +803,18 @@
         </div>
         
         <div class="sidebar-item active" id="ws-hephaestus" onclick="selectWorkspace('Hephaestus')">
-          <span>📁 Hephaestus</span>
+          <div style="display: flex; flex-direction: column; overflow: hidden; gap: 2px;">
+            <span>📁 Hephaestus</span>
+            <span style="font-size: 8.5px; opacity: 0.8; font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">/home/axel/Experiments/Hephaestus</span>
+          </div>
           <span class="active-count-badge has-active">2 agents</span>
         </div>
 
         <div class="sidebar-item" id="ws-webapp" onclick="selectWorkspace('WebApp Engine')">
-          <span>📁 WebApp Engine</span>
+          <div style="display: flex; flex-direction: column; overflow: hidden; gap: 2px;">
+            <span>📁 WebApp Engine</span>
+            <span style="font-size: 8.5px; opacity: 0.8; font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">/home/axel/Experiments/WebApp-Engine</span>
+          </div>
           <span class="active-count-badge has-active">1 agents</span>
         </div>
 

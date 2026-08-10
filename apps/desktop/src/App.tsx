@@ -6,6 +6,9 @@ import { TerminalDrawer } from './components/TerminalDrawer';
 import { XtermView } from './components/XtermView';
 import { InspectorBoard } from './components/InspectorBoard';
 import { PhaserCanvas } from './game/PhaserCanvas';
+import { ProfileSandboxModal } from './components/ProfileSandboxModal';
+import { SettingsModal } from './components/SettingsModal';
+import { eventBus } from './services/eventBus';
 import './index.css';
 
 export default function App() {
@@ -13,6 +16,8 @@ export default function App() {
   const [currentWorkspace, setCurrentWorkspace] = useState<string>('Hephaestus');
   const [activeTab, setActiveTab] = useState<number>(1);
   const [focusedPane, setFocusedPane] = useState<number>(1);
+  const [isSandboxOpen, setIsSandboxOpen] = useState<boolean>(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
 
   const handleSelectAgent = (tabId: number, paneId: number) => {
     setActiveTab(tabId);
@@ -29,10 +34,20 @@ export default function App() {
           currentWorkspace={currentWorkspace}
           onSelectWorkspace={setCurrentWorkspace}
           onSelectAgent={handleSelectAgent}
+          onOpenSettings={() => setIsSettingsOpen(true)}
         />
         <div className="app-viewport" id="viewport">
           {/* Layer 1: Phaser 3 WebGL 2D World Canvas */}
           <PhaserCanvas />
+
+          {/* Floating HUD Controls */}
+          <button
+            className="recenter-camera-btn"
+            onClick={() => eventBus.emit('recenter-camera', null)}
+            title="Recenter camera to world center"
+          >
+            🎯 CENTER VIEW
+          </button>
 
           {/* Layer 1.5: Floating Stats/Tasks Inspector Board */}
           <InspectorBoard
@@ -72,6 +87,19 @@ export default function App() {
           </TerminalDrawer>
         </div>
       </div>
+
+      {/* Layer 3: Profile Map Sandbox Editor Modal */}
+      <ProfileSandboxModal
+        isOpen={isSandboxOpen}
+        onClose={() => setIsSandboxOpen(false)}
+      />
+
+      {/* Layer 4: System Settings & Preferences Modal */}
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        onOpenSandbox={() => setIsSandboxOpen(true)}
+      />
     </div>
   );
 }
