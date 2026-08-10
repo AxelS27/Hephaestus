@@ -590,7 +590,7 @@
       top: -6px;
       left: 0;
       width: 100%;
-      height: 8px;
+      height: 12px;
       background: var(--border-color);
       cursor: row-resize;
       display: flex;
@@ -598,6 +598,10 @@
       justify-content: center;
       transition: background 0.15s;
       z-index: 50;
+    }
+
+    .terminal-container.resizing {
+      transition: none !important;
     }
 
     .resizer-bar:hover, .resizer-bar.dragging {
@@ -1366,6 +1370,7 @@
     let isSidebarDragging = false;
 
     sidebarResizer.addEventListener('mousedown', (e) => {
+      e.preventDefault();
       isSidebarDragging = true;
       sidebarResizer.classList.add('dragging');
       document.body.style.cursor = 'col-resize';
@@ -1378,6 +1383,7 @@
     let isSidebarInnerDragging = false;
 
     sidebarInnerResizer.addEventListener('mousedown', (e) => {
+      e.preventDefault();
       isSidebarInnerDragging = true;
       sidebarInnerResizer.classList.add('dragging');
       document.body.style.cursor = 'row-resize';
@@ -1390,8 +1396,10 @@
     let isDragging = false;
 
     resizer.addEventListener('mousedown', (e) => {
+      e.preventDefault();
       isDragging = true;
       resizer.classList.add('dragging');
+      termContainer.classList.add('resizing');
       document.body.style.cursor = 'row-resize';
     });
 
@@ -1450,6 +1458,7 @@
       if (isDragging) {
         isDragging = false;
         resizer.classList.remove('dragging');
+        termContainer.classList.remove('resizing');
         document.body.style.cursor = 'default';
       }
     });
