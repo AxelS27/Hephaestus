@@ -18,6 +18,7 @@ export class WorldScene extends Phaser.Scene {
   private onMapProfileUpdatedBound!: (profile: MapProfile) => void;
   private onRecenterCameraBound!: () => void;
   private onWorldZoomBound!: (data: { deltaY: number; ctrlKey: boolean }) => void;
+  private onThemeChangedBound!: (theme: ThemeProfile) => void;
 
   constructor() {
     super({ key: 'WorldScene' });
@@ -50,9 +51,10 @@ export class WorldScene extends Phaser.Scene {
     this.bgGraphics.setDepth(-10);
     this.updateWorldTheme(themeService.getActiveTheme());
 
-    eventBus.on('theme-changed', (theme: ThemeProfile) => {
+    this.onThemeChangedBound = (theme: ThemeProfile) => {
       this.updateWorldTheme(theme);
-    });
+    };
+    eventBus.on('theme-changed', this.onThemeChangedBound);
 
     // Custom Map Layer Container Group
     this.customTileGroup = this.add.group();
@@ -221,6 +223,7 @@ export class WorldScene extends Phaser.Scene {
 
     // Clean up eventBus listeners when scene shuts down
     this.events.on(Phaser.Scenes.Events.SHUTDOWN, () => {
+      eventBus.off('theme-changed', this.onThemeChangedBound);
       eventBus.off('agent-activity', this.onActivityEventBound);
       eventBus.off('map-profile-updated', this.onMapProfileUpdatedBound);
       eventBus.off('world-zoom', this.onWorldZoomBound);
